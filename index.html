@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>로봇 핸드 포트폴리오</title>
-<meta name="claude:search" content="로봇 손 20종을 3D로 돌려보는 포트폴리오. Yaw, pitch, roll 슬라이더를 움직이면 손이 함께 회전하고, 쥐기 슬라이더로 손가락을 굽히거나 관절 탭에서 손가락 관절을 하나씩 움직인다. 손 따라 하기 탭은 카메라 앞의 손이나 예시 동작을 로봇 손에 옮긴다. 만든 방법 설명과 영어 전환이 있다. 밝은 회색 스튜디오 배경의 큰 3D 뷰어와 썸네일 갤러리로 구성된 robot hand URDF viewer, gripper gallery.">
+<title>Robot hands</title>
+<meta name="description" content="20 robot hands in 3D in the browser. Turn them with yaw, pitch, roll and per-joint sliders, or have them follow your own hand by camera. By Danny Ko.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -110,51 +110,51 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
 <body>
 <main>
 <section class="hero">
-  <div class="stage" id="stage"><canvas id="view" aria-label="선택한 로봇 손의 3D 모델. 드래그하면 회전합니다."></canvas><p class="msg" id="msg" role="status"></p></div>
-  <header><h1 id="site"></h1><p id="who" hidden></p><nav><a href="#how" data-en="How it works">만든 방법</a><a href="#compare" class="wide" data-en="Comparison">비교</a><a href="#collection" data-en="Collection">컬렉션</a><button id="lang"></button></nav></header>
+  <div class="stage" id="stage"><canvas id="view" aria-label="3D model of the selected robot hand. Drag to turn it."></canvas><p class="msg" id="msg" role="status"></p></div>
+  <header><h1 id="site"></h1><p id="who" hidden></p><nav><a href="#how">How it works</a><a href="#compare" class="wide">Comparison</a><a href="#collection">Collection</a></nav></header>
   <div class="about">
     <h2 id="name"></h2><p id="maker"></p>
     <dl id="spec"></dl>
-    <div class="step"><button id="prev" aria-label="이전 손"><svg viewBox="0 0 20 20"><path d="M17 10H3m5-5-5 5 5 5"/></svg></button><span id="count"></span><button id="next" aria-label="다음 손"><svg viewBox="0 0 20 20"><path d="M3 10h14m-5-5 5 5-5 5"/></svg></button></div>
+    <div class="step"><button id="prev" aria-label="Previous hand"><svg viewBox="0 0 20 20"><path d="M17 10H3m5-5-5 5 5 5"/></svg></button><span id="count"></span><button id="next" aria-label="Next hand"><svg viewBox="0 0 20 20"><path d="M3 10h14m-5-5 5 5-5 5"/></svg></button></div>
   </div>
   <div class="panel">
-    <div class="tabs"><button id="t-pose" aria-pressed="true" data-en="Pose">자세</button><button id="t-joint" aria-pressed="false" data-en="Joints">관절</button><button id="t-follow" aria-pressed="false" data-en="Mirror my hand">손 따라 하기</button></div>
+    <div class="tabs"><button id="t-pose" aria-pressed="true">Pose</button><button id="t-joint" aria-pressed="false">Joints</button><button id="t-follow" aria-pressed="false">Mirror my hand</button></div>
     <div class="box" id="box"><div id="sliders"></div><div id="joints" hidden><div class="fingers" id="fingers"></div><div id="jrows"></div></div><div id="follow" hidden><canvas id="cam" width="568" height="426" aria-hidden="true"></canvas><p class="note" id="fnote" role="status"></p><div class="go"><button id="f-cam"></button><button id="f-demo"></button></div></div></div>
-    <p class="note" id="gripnote" hidden data-en="This hand is driven by linkages, so only the thumb base can move.">링크 구동식이라 엄지 뿌리 관절만 움직일 수 있습니다.</p>
-    <div class="presets"><span id="p-pose"><button data-v="0,0,0" data-en="Palm">손바닥</button><button data-v="180,0,0" data-en="Back">손등</button><button data-v="90,0,0" data-en="Side">측면</button><button data-v="-28,12,0" data-en="Reset">초기화</button></span><span id="p-joint" hidden><button id="open1" data-en="Open finger">이 손가락 펴기</button><button id="open" data-en="Open all">모두 펴기</button></span><span id="p-follow" hidden><button id="f-turn" aria-pressed="true"></button><button id="f-move" aria-pressed="true"></button></span><button id="copy"></button></div>
+    <p class="note" id="gripnote" hidden>This hand is driven by linkages, so only the thumb base can move.</p>
+    <div class="presets"><span id="p-pose"><button data-v="0,0,0">Palm</button><button data-v="180,0,0">Back</button><button data-v="90,0,0">Side</button><button data-v="-28,12,0">Reset</button></span><span id="p-joint" hidden><button id="open1">Open finger</button><button id="open">Open all</button></span><span id="p-follow" hidden><button id="f-turn" aria-pressed="true"></button><button id="f-move" aria-pressed="true"></button></span><button id="copy"></button></div>
   </div>
 </section>
 <section class="band how" id="how"><div class="in">
-  <h2 data-en="How it works">만든 방법</h2>
-  <p data-en="Every robot hand has a different number of fingers, joints and proportions. This project puts 20 of them in one browser page, with no install, and lets one human hand drive them all.">로봇 손은 손가락 수도, 관절 수도, 비율도 모두 다릅니다. 이 프로젝트는 20종을 설치 없이 브라우저 한 페이지에 모으고, 사람 손 하나로 모두 움직이게 합니다.</p>
+  <h2>How it works</h2>
+  <p>Every robot hand has a different number of fingers, joints and proportions. This project puts 20 of them in one browser page, with no install, and lets one human hand drive them all.</p>
   <ul class="figs" id="figs"></ul>
-  <p class="note" data-en="One input motion, pinching thumb to index finger, solved for five different hands.">엄지와 검지를 맞대는 같은 입력을 서로 다른 다섯 손에 옮긴 결과입니다.</p>
+  <p class="note">One input motion, pinching thumb to index finger, solved for five different hands.</p>
   <div class="cols">
-    <div><h3 data-en="Converting the models">모델 변환</h3><p data-en="A script reads each URDF and its STL meshes, cuts 4.94 million triangles to 1.19 million, and packs each hand into one file of about 1.2 MB. Only the hand on screen and the next one are loaded.">스크립트가 URDF와 STL 메시를 읽어 삼각형을 494만 개에서 119만 개로 줄이고, 손마다 평균 1.2MB 파일 하나로 묶습니다. 화면에 보이는 손과 다음 손만 불러옵니다.</p><p data-en="The files disagree on which way is up, so fingertip positions are used to turn each hand upright with its palm to the viewer.">파일마다 기준 방향이 달라서, 손끝 위치를 이용해 손가락은 위로, 손바닥은 앞으로 오도록 맞췄습니다.</p></div>
-    <div><h3 data-en="Moving a human pose to a robot">사람 손동작 옮기기</h3><p data-en="MediaPipe finds 21 points on the hand. Its picture points are accurate for open fingers and its 3D points for a closed fist, so the two are merged. Fingers are then measured in the palm's own frame, relative to their length, so size no longer matters.">MediaPipe가 손에서 21개 점을 찾습니다. 편 손가락은 화면 좌표가, 쥔 주먹은 3D 좌표가 더 정확해서 둘을 합칩니다. 그다음 손바닥 기준 좌표로 바꾸고 길이로 나누어, 손 크기에 상관없이 비교합니다.</p><p data-en="Damped least squares then finds joint angles inside the URDF limits that match the direction of every finger bone as well as the fingertip. When the thumb nears a fingertip, closing that gap takes priority, so a pinch stays a pinch.">감쇠 최소제곱법으로 URDF 한계 안에서 손끝 위치와 마디마다의 방향이 함께 맞는 관절 각도를 풉니다. 엄지가 손끝에 가까워지면 그 간격을 맞추는 것을 우선해, 집는 동작이 그대로 유지됩니다.</p></div>
-    <div><h3 data-en="Limits">한계</h3><p data-en="The comparison below uses a scripted motion. Following a camera adds the error of the hand tracker on top.">아래 비교는 정해진 동작으로 잰 값입니다. 카메라로 따라 할 때는 손 인식 오차가 더해집니다.</p><p data-en="Collisions are not checked, so parts can pass through each other. The solver works on geometry only and has not been tested on a physical hand.">충돌은 계산하지 않아 부품이 서로 겹칠 수 있습니다. 기하만 다루며, 실제 로봇 손에서 시험한 것은 아닙니다.</p></div>
+    <div><h3>Converting the models</h3><p>A script reads each URDF and its STL meshes, cuts 4.94 million triangles to 1.19 million, and packs each hand into one file of about 1.2 MB. Only the hand on screen and the next one are loaded.</p><p>The files disagree on which way is up, so fingertip positions are used to turn each hand upright with its palm to the viewer.</p></div>
+    <div><h3>Moving a human pose to a robot</h3><p>MediaPipe finds 21 points on the hand. Its picture points are accurate for open fingers and its 3D points for a closed fist, so the two are merged. Fingers are then measured in the palm's own frame, relative to their length, so size no longer matters.</p><p>Damped least squares then finds joint angles inside the URDF limits that match the direction of every finger bone as well as the fingertip. When the thumb nears a fingertip, closing that gap takes priority, so a pinch stays a pinch.</p></div>
+    <div><h3>Limits</h3><p>The comparison below uses a scripted motion. Following a camera adds the error of the hand tracker on top.</p><p>Collisions are not checked, so parts can pass through each other. The solver works on geometry only and has not been tested on a physical hand.</p></div>
   </div>
 </div></section>
 <section class="band how" id="compare"><div class="in">
-  <div class="bar"><h2 data-en="19 hands, one motion">같은 동작, 19종 비교</h2><div><button id="c-tip" aria-pressed="true" data-en="By error">오차순</button><button id="c-dof" aria-pressed="false" data-en="By DoF">자유도순</button></div></div>
+  <div class="bar"><h2>19 hands, one motion</h2><div><button id="c-tip" aria-pressed="true">By error</button><button id="c-dof" aria-pressed="false">By DoF</button></div></div>
   <div class="cols three">
-    <div><h3 data-en="Four hands cannot close every pinch">4종은 집기를 끝까지 못 합니다</h3><p data-en="Of the 19 hands compared, 15 bring the thumb within 4 mm of every finger they have. Revo2, RH56F1, Ability Hand and RY-H5 stop 10 to 31 mm short at the ring finger or pinky.">비교한 19종 중 15종은 엄지가 모든 손가락 끝에 4mm 이내로 닿습니다. Revo2, RH56F1, Ability Hand, RY-H5는 약지나 소지에서 10~31mm가 남습니다.</p></div>
-    <div><h3 data-en="The hand is the limit, not the solver">계산이 아니라 손의 한계입니다</h3><p data-en="For those four I also searched all joint angles inside the limits for the smallest possible gap. It matched the solver to 0.1 mm, and the search found no closer pose in these models.">이 4종은 한계 안의 관절 각도를 따로 탐색해 가능한 최소 간격도 구했습니다. 계산 결과와 0.1mm까지 같았으므로, 이 모델에서는 더 가까운 자세를 찾을 수 없었습니다.</p></div>
-    <div><h3 data-en="More joints help, but do not decide it">자유도가 전부는 아닙니다</h3><p data-en="The middle hand among those with 6 DoF misses by 15.7% of finger length, and by about 6% from 16 DoF up. Yet RY-H5 has only 6 and misses by 5.4%, RY-H2 closes all four pinches with 6, and the 16 DoF LEAP Hand has the largest error, 19.3%.">손끝 오차는 자유도 6인 손들의 중간값이 손가락 길이의 15.7%, 16 이상인 손들은 약 6%입니다. 하지만 RY-H5는 자유도 6으로 5.4%이고, RY-H2는 6으로도 네 손가락에 모두 닿습니다. 반대로 자유도 16인 LEAP Hand는 19.3%로 오차가 가장 큽니다.</p></div>
+    <div><h3>Four hands cannot close every pinch</h3><p>Of the 19 hands compared, 15 bring the thumb within 4 mm of every finger they have. Revo2, RH56F1, Ability Hand and RY-H5 stop 10 to 31 mm short at the ring finger or pinky.</p></div>
+    <div><h3>The hand is the limit, not the solver</h3><p>For those four I also searched all joint angles inside the limits for the smallest possible gap. It matched the solver to 0.1 mm, and the search found no closer pose in these models.</p></div>
+    <div><h3>More joints help, but do not decide it</h3><p>The middle hand among those with 6 DoF misses by 15.7% of finger length, and by about 6% from 16 DoF up. Yet RY-H5 has only 6 and misses by 5.4%, RY-H2 closes all four pinches with 6, and the 16 DoF LEAP Hand has the largest error, 19.3%.</p></div>
   </div>
-  <div class="found"><h3 data-en="An error found in a published URDF">비교하다 찾은 URDF 오류</h3><p data-en="Orcahand V1 first scored 14.5%, twice its successor V2, because its index finger and pinky could not straighten. The cause was the file, not the hand. The MuJoCo version of the model stores a zero offset (ref) for seven joints. The URDF keeps the same drawn pose and limits but has no place for that offset, so its limits are shifted by up to 42°. Subtracting it gives ±37° sideways for every finger, the range in the maker's own control settings. With that fix V1 scores 7.1%, close to 6.5% for V2, and the corrected limits are used here.">Orcahand V1은 처음에 14.5%로 후속 모델 V2의 두 배가 넘게 나왔습니다. 검지와 소지를 곧게 모으지 못했기 때문인데, 원인은 손이 아니라 파일이었습니다. MuJoCo용 모델에는 관절 7개에 영점 보정값(ref)이 있습니다. URDF에는 이 값을 적을 자리가 없는데 자세와 한계는 그대로 옮겨져, 한계가 최대 42°까지 밀려 있었습니다. 보정값을 빼면 모든 손가락의 벌림 범위가 ±37°가 되어 제작사의 제어 설정과 일치합니다. 고친 뒤 V1의 오차는 7.1%로 V2의 6.5%와 비슷해졌고, 이 페이지는 고친 한계를 씁니다.</p></div>
+  <div class="found"><h3>An error found in a published URDF</h3><p>Orcahand V1 first scored 14.5%, more than twice the 6.5% of its successor V2, because its index finger and pinky could not straighten. The cause was the file, not the hand. The MuJoCo version of the model stores a zero offset (ref) for seven joints. The URDF keeps the same drawn pose and limits but has no place for that offset, so its limits are shifted by up to 42°. Subtracting it gives ±37° sideways for every finger, the range in the maker's own control settings. With that fix V1 scores 7.1%, close to V2, and the corrected limits are used here.</p></div>
   <table class="cmp"><thead id="cmp-head"></thead><tbody id="cmp-body"></tbody></table>
-  <p class="note" data-en="Measured on the scripted example motion, not a camera. Fingertip error: mean distance between target and robot fingertip over five poses without a pinch, as a share of finger length. Gap: distance between thumb tip and fingertip points while pinching. Dark cells are over 4 mm. ROHand is left out because only its thumb can be driven here.">카메라가 아니라 정해진 예시 동작으로 쟀습니다. 손끝 오차는 집지 않는 다섯 자세에서 목표와 로봇 손끝 사이 거리의 평균을 손가락 길이로 나눈 값입니다. 간격은 집는 자세에서 엄지 끝점과 손가락 끝점 사이의 거리이며, 4mm를 넘으면 어둡게 표시했습니다. ROHand는 여기서 엄지만 움직일 수 있어 뺐습니다.</p>
+  <p class="note">Measured on the scripted example motion, not a camera. Fingertip error: mean distance between target and robot fingertip over five poses without a pinch, as a share of finger length. Gap: distance between thumb tip and fingertip points while pinching. Dark cells are over 4 mm. ROHand is left out because only its thumb can be driven here.</p>
 </div></section>
 <section class="band" id="collection"><div class="in">
-  <div class="bar"><h2 data-en="Collection">전체 컬렉션</h2><div><button id="s-name" aria-pressed="true" data-en="By name">이름순</button><button id="s-dof" aria-pressed="false" data-en="By DoF">자유도순</button></div></div>
+  <div class="bar"><h2>Collection</h2><div><button id="s-name" aria-pressed="true">By name</button><button id="s-dof" aria-pressed="false">By DoF</button></div></div>
   <div class="grid" id="grid"></div>
 </div></section>
 </main>
 <footer class="band"><div class="in">
-  <div><h2 data-en="Credits">출처</h2></div>
-  <div><p><span data-en="The hands and their models belong to the makers and research teams below. URDFs and meshes come from">각 손의 설계와 모델은 아래 제작사와 연구팀의 것입니다. URDF와 메시의 출처는</span> <a href="https://allhandsup.org/hands_urdf/">allhandsup.org</a><span data-en=". Meshes were simplified and colours muted for the web. The grip slider is a demonstration built from joint limits, not real control values.">입니다. 웹에서 빠르게 열리도록 메시를 단순화하고 색을 차분하게 조정했습니다. 쥐기 동작은 관절 한계값으로 만든 시연용이며 실제 제어 값이 아닙니다.</span></p>
-  <p><a href="https://github.com/rhdmsrb/robot-hand-portfolio/blob/main/THIRD_PARTY.md" data-en="Licences and sources">라이선스와 출처 전문</a></p>
+  <div><h2>Credits</h2></div>
+  <div><p><span>The hands and their models belong to the makers and research teams below. URDFs and meshes come from</span> <a href="https://allhandsup.org/hands_urdf/">allhandsup.org</a><span>. Meshes were simplified and colors muted for the web. The grip slider is a demonstration built from joint limits, not real control values.</span></p>
+  <p><a href="https://github.com/rhdmsrb/robot-hand-portfolio/blob/main/THIRD_PARTY.md">Licenses and sources</a></p>
   <ul id="credits"></ul></div>
 </div></footer>
 <script src="data/index.js"></script><script src="data/compare.js"></script><script src="data/profile.js"></script><script src="retarget.js"></script>
@@ -164,19 +164,17 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const $ = id => document.getElementById(id), HANDS = window.HANDS, slug = h => h.id.replace(/[^a-z0-9]+/gi, '-');
 const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 const DEG = Math.PI / 180, HOME = { yaw: -28, pitch: 12, roll: 0 };
-const AXES = [['yaw', 'Yaw', '좌우 회전', 180, 'turn'], ['pitch', 'Pitch', '앞뒤 숙임', 90, 'tip'], ['roll', 'Roll', '옆 기울임', 180, 'tilt'], ['grip', '쥐기', '손가락 굽힘', 100, 'curl fingers']];
-let lang = /^ko/i.test(navigator.language) ? 'ko' : 'en';
-try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang') || lang; } catch {}
-const t = (ko, en) => lang === 'en' ? en : ko;
+const AXES = [['yaw', 'Yaw', 'turn', 180], ['pitch', 'Pitch', 'tip', 90], ['roll', 'Roll', 'tilt', 180], ['grip', 'Grip', 'curl fingers', 100]];
 const WORDS = { '뿌리': 'Base', '가운데': 'Middle', '끝': 'Tip', '마디': 'joint', '굽힘': 'bend', '벌림': 'Spread', '비틀기': 'Twist', '손목': 'Wrist', '손바닥': 'Palm', '앞뒤': 'bend', '좌우': 'side', '접기': 'fold' };
-const word = l => { const s = lang === 'en' ? l.split(' ').map(w => WORDS[w] || w).join(' ') : l; return s[0].toUpperCase() + s.slice(1); };
+// Joint labels are stored in Korean in the model files; retarget.js reads them too.
+const word = l => { const s = l.split(' ').map(w => WORDS[w] || w).join(' '); return s[0].toUpperCase() + s.slice(1); };
 const target = { ...HOME, grip: 0 }, now = { ...target };
-const FINGERS = [['엄지', 'Thumb'], ['검지', 'Index'], ['중지', 'Middle'], ['약지', 'Ring'], ['소지', 'Pinky'], ['손목', 'Wrist']], RAD = 180 / Math.PI;
+const FINGERS = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky', 'Wrist'], RAD = 180 / Math.PI;
 let tq = {}, nq = {}, saved = null, tab = 'pose', finger = 1, hotJoint = '';
 let hand = HANDS.find(h => h.id === 'wuji_wujihandv2') || HANDS[0], shown = null, active = '';
 
 /* ---------- controls ---------- */
-$('sliders').innerHTML = AXES.map(([k, n, d, m, en]) => '<div class="row"><label for="r-' + k + '">' + (k === 'grip' ? '<span data-en="Grip">쥐기</span>' : n) + '<small data-en="' + en + '">' + d + '</small></label><div class="num"><input type="number" inputmode="numeric" id="n-' + k + '" aria-label="' + n + ' 값" min="' + (k === 'grip' ? 0 : -m) + '" max="' + m + '"><span>' + (k === 'grip' ? '%' : '°') + '</span></div><input type="range" id="r-' + k + '" min="' + (k === 'grip' ? 0 : -m) + '" max="' + m + '" step="1"></div>').join('');
+$('sliders').innerHTML = AXES.map(([k, n, d, m]) => '<div class="row"><label for="r-' + k + '">' + n + '<small>' + d + '</small></label><div class="num"><input type="number" inputmode="numeric" id="n-' + k + '" aria-label="' + n + ' value" min="' + (k === 'grip' ? 0 : -m) + '" max="' + m + '"><span>' + (k === 'grip' ? '%' : '°') + '</span></div><input type="range" id="r-' + k + '" min="' + (k === 'grip' ? 0 : -m) + '" max="' + m + '" step="1"></div>').join('');
 const wrap = (k, v) => k === 'yaw' || k === 'roll' ? ((v + 180) % 360 + 360) % 360 - 180 : Math.min(k === 'grip' ? 100 : 90, Math.max(k === 'grip' ? 0 : -90, v));
 function set(vals, from) {
   for (const k in vals) target[k] = vals[k];
@@ -217,10 +215,10 @@ function joints() {
   if (has.length && !has.includes(finger)) finger = has.includes(1) ? 1 : has[0];
   $('box').style.setProperty('--n', Math.max(4, ...has.map(f => shown.nodes.filter(n => n.f === f).length + .6)));
   const palm = shown?.nodes.some(n => n.f === 5 && n.l.startsWith('손바닥'));
-  $('fingers').innerHTML = has.map(f => '<button data-f="' + f + '" aria-pressed="' + (f === finger) + '">' + (f === 5 && palm ? t('손바닥', 'Palm') : t(...FINGERS[f])) + '</button>').join('');
+  $('fingers').innerHTML = has.map(f => '<button data-f="' + f + '" aria-pressed="' + (f === finger) + '">' + (f === 5 && palm ? 'Palm' : FINGERS[f]) + '</button>').join('');
   $('jrows').innerHTML = own().map((n, i) => {
     const lo = Math.ceil(n.lo * RAD), hi = Math.floor(n.hi * RAD), lim = ' min="' + lo + '" max="' + hi + '"';
-    return '<div class="row" title="' + esc(n.j) + '"><label for="j' + i + '">' + word(n.l) + '<small>' + lo + '~' + hi + '°</small></label><div class="num"><input type="number" id="m' + i + '" aria-label="' + word(n.l) + t(' 각도', ' angle') + '"' + lim + '><span>°</span></div><input type="range" step="1" id="j' + i + '"' + lim + '></div>';
+    return '<div class="row" title="' + esc(n.j) + '"><label for="j' + i + '">' + word(n.l) + '<small>' + lo + ' to ' + hi + '°</small></label><div class="num"><input type="number" id="m' + i + '" aria-label="' + word(n.l) + ' angle' + '"' + lim + '><span>°</span></div><input type="range" step="1" id="j' + i + '"' + lim + '></div>';
   }).join('');
   syncJoints(); wake();
 }
@@ -243,20 +241,20 @@ let copyTimer;
 $('copy').onclick = async () => {
   const { yaw, pitch, roll } = target;
   const text = JSON.stringify({ hand: hand.id, ...(flip < 0 && { mirrored: true }), yaw_deg: Math.round(yaw), pitch_deg: Math.round(pitch), roll_deg: Math.round(roll), quat_xyzw: quat(target).toArray().map(v => +v.toFixed(5)), joints_rad: Object.fromEntries((shown?.nodes || []).filter(n => n.l).map(n => [n.j, +tq[n.j].toFixed(4)])) });
-  try { await navigator.clipboard.writeText(text); $('copy').textContent = t('복사됨', 'Copied'); } catch { $('copy').textContent = t('복사 실패', 'Failed'); }
-  clearTimeout(copyTimer); copyTimer = setTimeout(() => $('copy').textContent = t('자세 복사', 'Copy pose'), 1500);
+  try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Failed'; }
+  clearTimeout(copyTimer); copyTimer = setTimeout(() => $('copy').textContent = 'Copy pose', 1500);
 };
 
 /* ---------- follow: camera or scripted hand -> retarget.js -> joints ---------- */
 let mode = '', job = 0, loop = 0, t0 = 0, turning = true, moving = true, video = null, seen = -1, soft = null, lost = 0, fails = 0, finder = null, flip = 1;
 const cam = $('cam').getContext('2d');
-const say = (ko, en) => { $('fnote').dataset.ko = ko; $('fnote').dataset.en2 = en; $('fnote').textContent = t(ko, en); };
+const say = text => { $('fnote').textContent = text; };
 function buttons() {
-  $('f-cam').textContent = mode === 'ask' ? t('취소', 'Cancel') : mode === 'cam' ? t('카메라 끄기', 'Stop camera') : t('카메라 켜기', 'Use my camera');
+  $('f-cam').textContent = mode === 'ask' ? 'Cancel' : mode === 'cam' ? 'Stop camera' : 'Use my camera';
   $('fnote').classList.toggle('ask', mode === 'ask');
-  $('f-demo').textContent = mode === 'demo' ? t('멈추기', 'Pause') : t('예시 동작 재생', 'Play example');
-  $('f-turn').textContent = turning ? t('방향 켬', 'Angle on') : t('방향 끔', 'Angle off'); $('f-turn').setAttribute('aria-pressed', turning);
-  $('f-move').textContent = moving ? t('위치 켬', 'Position on') : t('위치 끔', 'Position off'); $('f-move').setAttribute('aria-pressed', moving);
+  $('f-demo').textContent = mode === 'demo' ? 'Pause' : 'Play example';
+  $('f-turn').textContent = turning ? 'Angle on' : 'Angle off'; $('f-turn').setAttribute('aria-pressed', turning);
+  $('f-move').textContent = moving ? 'Position on' : 'Position off'; $('f-move').setAttribute('aria-pressed', moving);
 }
 // Following can run pitch past 90; the sliders cannot. Same direction, written within their range.
 function upright() {
@@ -276,21 +274,21 @@ function halt() {
   centre(); flip = 1; job++; if (mode === 'cam') upright(); mode = ''; cancelAnimationFrame(loop); video?.srcObject?.getTracks().forEach(x => x.stop()); video = null; soft = null; seen = -1; buttons();
 }
 function play() {
-  halt(); mode = 'demo'; t0 = performance.now(); say('예시 동작입니다. 카메라를 켜면 내 손을 따라 합니다.', 'Example motion. Turn on the camera to use your own hand.'); buttons(); loop = requestAnimationFrame(follow);
+  halt(); mode = 'demo'; t0 = performance.now(); say('Example motion. Turn on the camera to use your own hand.'); buttons(); loop = requestAnimationFrame(follow);
 }
 async function webcam() {
   halt(); const id = ++job;
-  if (!navigator.mediaDevices?.getUserMedia) { halt(); return say('이 브라우저에서는 카메라를 쓸 수 없습니다. Chrome에서 열어 주세요.', 'The camera is not available in this browser. Try Chrome.'); }
+  if (!navigator.mediaDevices?.getUserMedia) { halt(); return say('The camera is not available in this browser. Try Chrome.'); }
   // Keep the example moving until the tracker is ready, so waiting never looks like a freeze.
   mode = 'ask'; t0 = performance.now(); buttons(); loop = requestAnimationFrame(follow);
-  say('브라우저가 카메라 사용을 물으면 허용을 눌러 주세요. 그동안은 예시 동작이 나옵니다. 영상은 이 기기 안에서만 처리됩니다.', 'When the browser asks for the camera, choose Allow. The example plays until then. Video stays on this device.');
+  say('When the browser asks for the camera, choose Allow. The example plays until then. Video stays on this device.');
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } }); }
-  catch (e) { if (id !== job) return; halt(); return e.name === 'NotFoundError' ? say('연결된 카메라가 없습니다.', 'No camera found.') : say('카메라를 켤 수 없습니다. 브라우저의 카메라 권한을 확인해 주세요.', 'The camera could not start. Check its permission in the browser.'); }
+  catch (e) { if (id !== job) return; halt(); return e.name === 'NotFoundError' ? say('No camera found.') : say('The camera could not start. Check its permission in the browser.'); }
   if (id !== job) return stream.getTracks().forEach(x => x.stop());
   const v = document.createElement('video'); v.muted = v.playsInline = true; v.srcObject = stream; video = v;
   try {
-    await v.play(); say('손 인식 모델을 불러오는 중입니다.', 'Loading the hand tracker.');
+    await v.play(); say('Loading the hand tracker.');
     finder ??= (async () => {
       await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'data/hand_landmarker.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
       const at = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21', m = await import(at + '/vision_bundle.mjs'), files = await m.FilesetResolver.forVisionTasks(location.protocol === 'file:' ? at + '/wasm' : new URL('vendor/mediapipe', document.baseURI).href);
@@ -301,9 +299,9 @@ async function webcam() {
       const blank = document.createElement('canvas'); blank.width = 640; blank.height = 480; blank.getContext('2d').fillRect(0, 0, 640, 480); f.detectForVideo(blank, performance.now()); return f;
     })();
     await finder; finder.ready = await finder;
-  } catch (e) { console.error(e); finder = null; if (id !== job) return; halt(); return say('손 인식 모델을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.', 'The hand tracker did not load. Check your connection and try again.'); }
-  if (id !== job) return; cancelAnimationFrame(loop); mode = 'cam'; buttons(); cam.clearRect(0, 0, 568, 426); seen = -1; soft = null; fails = 0; say('손 전체를 카메라에 보여 주세요.', 'Show your whole hand to the camera.'); lost = 12; loop = requestAnimationFrame(follow);
-  setTimeout(() => { if (id === job && mode === 'cam' && seen === -1) say('카메라 영상이 들어오지 않습니다. 다른 앱이 카메라를 쓰고 있는지 확인해 주세요.', 'No picture from the camera. Check whether another app is using it.'); }, 4000);
+  } catch (e) { console.error(e); finder = null; if (id !== job) return; halt(); return say('The hand tracker did not load. Check your connection and try again.'); }
+  if (id !== job) return; cancelAnimationFrame(loop); mode = 'cam'; buttons(); cam.clearRect(0, 0, 568, 426); seen = -1; soft = null; fails = 0; say('Show your whole hand to the camera.'); lost = 12; loop = requestAnimationFrame(follow);
+  setTimeout(() => { if (id === job && mode === 'cam' && seen === -1) say('No picture from the camera. Check whether another app is using it.'); }, 4000);
 }
 function sketch(p, ink) {
   cam.lineWidth = 3; cam.lineCap = cam.lineJoin = 'round'; cam.strokeStyle = cam.fillStyle = ink; cam.beginPath();
@@ -316,14 +314,14 @@ function follow(now2) {
     p = RETARGET.demo(Math.max(0, now2 - t0) / 1000); cam.clearRect(0, 0, 568, 426); sketch(p.map(v => [284 + v[0] * 1900, 385 - v[1] * 1900]), '#141414');
   } else {
     if (!video || video.currentTime === seen || !finder?.ready) return; seen = video.currentTime;
-    let r; try { r = finder.ready.detectForVideo(video, performance.now()); fails = 0; } catch (e) { if (++fails < 10) return; console.error(e); halt(); finder = null; return say('손 인식이 중단됐습니다. 카메라를 다시 켜 주세요.', 'Hand tracking stopped. Turn the camera on again.'); }
+    let r; try { r = finder.ready.detectForVideo(video, performance.now()); fails = 0; } catch (e) { if (++fails < 10) return; console.error(e); halt(); finder = null; return say('Hand tracking stopped. Turn the camera on again.'); }
     const w = r.worldLandmarks[0], s = Math.max(568 / video.videoWidth, 426 / video.videoHeight), W = video.videoWidth * s, H = video.videoHeight * s;
     if (w) { if (!soft) { soft = RETARGET.tracker(); if (shown) shown.steady = null; } const side = r.handedness[0][0]; p = soft(r.landmarks[0], w, video.videoWidth / video.videoHeight, side.categoryName, side.score, performance.now()); }
     // Always shown as in a mirror.
     cam.save(); cam.translate(568, 0); cam.scale(-1, 1); cam.drawImage(video, (568 - W) / 2, (426 - H) / 2, W, H); 
     if (w) sketch(r.landmarks[0].map(v => [(568 - W) / 2 + v.x * W, (426 - H) / 2 + v.y * H]), '#fff'); cam.restore();
-    if (!w) { if (++lost === 12) { say('손이 보이지 않습니다. 손 전체를 화면에 넣어 주세요.', 'No hand in view. Show your whole hand.'); } return; }
-    if (lost > 11) say('내 손을 따라 하는 중입니다. 영상은 이 기기 안에서만 처리됩니다.', 'Following your hand. Video stays on this device.'); lost = 0;
+    if (!w) { if (++lost === 12) { say('No hand in view. Show your whole hand.'); } return; }
+    if (lost > 11) say('Following your hand. Video stays on this device.'); lost = 0;
   }
   if (!shown) return; const h = mode === 'cam' ? p : RETARGET.features(p);
   const q = shown.rig.solve(h); Object.assign(tq, mode === 'cam' ? (shown.steady ??= RETARGET.steady())(q, performance.now()) : q);
@@ -332,30 +330,26 @@ function follow(now2) {
   if (moving && h.place) put(h.place);
   if (turning) set({ yaw: flip * e.yaw, pitch: e.pitch, roll: flip * e.roll }); else wake();
 }
-$('f-cam').onclick = () => { if (mode === 'ask') { halt(); say('카메라를 켜지 않았습니다.', 'Camera not started.'); } else if (mode === 'cam') { halt(); say('카메라를 껐습니다.', 'Camera off.'); } else webcam(); };
+$('f-cam').onclick = () => { if (mode === 'ask') { halt(); say('Camera not started.'); } else if (mode === 'cam') { halt(); say('Camera off.'); } else webcam(); };
 $('f-demo').onclick = () => { if (mode === 'demo') halt(); else play(); };
 $('f-turn').onclick = () => { turning = !turning; buttons(); };
 $('f-move').onclick = () => { moving = !moving; if (!moving) centre(); buttons(); };
 
-/* ---------- language, owner, write-up ---------- */
+/* ---------- owner, write-up ---------- */
 function speak() {
-  document.documentElement.lang = lang;
-  document.querySelectorAll('[data-en]').forEach(el => { el.dataset.ko ??= el.textContent; el.textContent = lang === 'en' ? el.dataset.en : el.dataset.ko; });
-  $('lang').textContent = t('English', '한국어'); $('lang').lang = t('en', 'ko'); $('copy').textContent = t('자세 복사', 'Copy pose'); if ($('fnote').dataset.ko) $('fnote').textContent = t($('fnote').dataset.ko, $('fnote').dataset.en2);
-  for (const [id, ko, en] of [['prev', '이전 손', 'Previous hand'], ['next', '다음 손', 'Next hand'], ['view', '선택한 로봇 손의 3D 모델. 드래그하면 회전합니다.', '3D model of the selected robot hand. Drag to turn it.']]) $(id).setAttribute('aria-label', t(ko, en));
-  const me = window.PROFILE || {}, name = t(me.name, me.nameEn) || me.name || me.nameEn, role = t(me.role, me.roleEn) || me.role || me.roleEn;
-  $('site').textContent = name || t('로봇 핸드 포트폴리오', 'Robot hands');
+  $('copy').textContent = 'Copy pose';
+  const me = window.PROFILE || {}, { name, role } = me;
+  $('site').textContent = name || 'Robot hands';
   $('who').hidden = !role && !me.links?.length; $('who').innerHTML = (role ? '<span>' + esc(role) + '</span>' : '') + (me.links || []).map(([n, u]) => '<a href="' + esc(u) + '">' + esc(n) + '</a>').join('');
-  $('figs').innerHTML = [['input', t('입력 손동작', 'Input')], ...['wuji_wujihandv2', 'sharpa_wave', 'cmu_leaphandv1', 'ethz_orcahandv2', 'brainco_revo2'].map(id => { const h = HANDS.find(h => h.id === id); return [slug(h), h.name]; })].map(([f, n]) => '<li><img loading="lazy" width="480" height="480" alt="" src="data/figs/' + f + '.webp">' + esc(n) + '</li>').join('');
+  $('figs').innerHTML = [['input', 'Input'], ...['wuji_wujihandv2', 'sharpa_wave', 'cmu_leaphandv1', 'ethz_orcahandv2', 'brainco_revo2'].map(id => { const h = HANDS.find(h => h.id === id); return [slug(h), h.name]; })].map(([f, n]) => '<li><img loading="lazy" width="480" height="480" alt="" src="data/figs/' + f + '.webp">' + esc(n) + '</li>').join('');
   buttons(); compare(); gallery(); details();
 }
-$('lang').onclick = () => { lang = t('en', 'ko'); try { localStorage.setItem('lang', lang); } catch {} speak(); joints(); };
 
 /* ---------- comparison ---------- */
 function compare() {
-  const byDof = $('c-dof').getAttribute('aria-pressed') === 'true', C = window.COMPARE, mm = v => v == null ? '<td class="gap none"><span aria-label="' + t('손가락 없음', 'No such finger') + '">–</span></td>' : '<td class="gap' + (v > 4 ? ' far' : '') + '"><span>' + v.toFixed(1) + '</span></td>';
+  const byDof = $('c-dof').getAttribute('aria-pressed') === 'true', C = window.COMPARE, mm = v => v == null ? '<td class="gap none"><span aria-label="' + 'No such finger' + '">–</span></td>' : '<td class="gap' + (v > 4 ? ' far' : '') + '"><span>' + v.toFixed(1) + '</span></td>';
   const list = HANDS.filter(h => C[h.id]?.tip != null).sort((a, b) => (byDof ? b.dof - a.dof : 0) || C[a.id].tip - C[b.id].tip);
-  $('cmp-head').innerHTML = '<tr><th scope="col" rowspan="2">' + t('손', 'Hand') + '</th><th scope="col" rowspan="2" class="n">' + t('자유도', 'DoF') + '</th><th scope="col" rowspan="2" class="err">' + t('손끝 오차', 'Fingertip error') + '</th><th scope="colgroup" colspan="4" class="mid">' + t('엄지와의 간격 (mm)', 'Gap to thumb (mm)') + '</th></tr><tr>' + t(['검지', '중지', '약지', '소지'], ['Index', 'Middle', 'Ring', 'Pinky']).map(f => '<th scope="col" class="mid">' + f + '</th>').join('') + '</tr>';
+  $('cmp-head').innerHTML = '<tr><th scope="col" rowspan="2">' + 'Hand' + '</th><th scope="col" rowspan="2" class="n">' + 'DoF' + '</th><th scope="col" rowspan="2" class="err">' + 'Fingertip error' + '</th><th scope="colgroup" colspan="4" class="mid">' + 'Gap to thumb (mm)' + '</th></tr><tr>' + ['Index', 'Middle', 'Ring', 'Pinky'].map(f => '<th scope="col" class="mid">' + f + '</th>').join('') + '</tr>';
   $('cmp-body').innerHTML = list.map(h => { const c = C[h.id]; return '<tr><th scope="row"><a href="#' + slug(h) + '">' + esc(h.name) + '</a></th><td class="n">' + h.dof + '</td><td class="err"><div><i style="width:' + c.tip / 20 * 100 + '%"></i></div><b>' + c.tip.toFixed(1) + '%</b></td>' + c.gap.map(mm).join('') + '</tr>'; }).join('');
 }
 for (const k of ['c-tip', 'c-dof']) $(k).onclick = () => { $('c-tip').setAttribute('aria-pressed', k === 'c-tip'); $('c-dof').setAttribute('aria-pressed', k === 'c-dof'); compare(); };
@@ -364,7 +358,7 @@ for (const k of ['c-tip', 'c-dof']) $(k).onclick = () => { $('c-tip').setAttribu
 function gallery() {
   const byDof = $('s-dof').getAttribute('aria-pressed') === 'true';
   const list = [...HANDS].sort((a, b) => (byDof ? b.dof - a.dof : 0) || a.name.localeCompare(b.name));
-  $('grid').innerHTML = list.map(h => '<a href="#' + slug(h) + '"' + (h === hand ? ' aria-current="true"' : '') + '><span><img loading="lazy" alt="" width="480" height="480" src="data/thumbs/' + slug(h) + '.webp"></span><b>' + esc(h.name) + '</b><small>' + t('자유도 ' + h.dof, h.dof + ' DoF') + '</small></a>').join('');
+  $('grid').innerHTML = list.map(h => '<a href="#' + slug(h) + '"' + (h === hand ? ' aria-current="true"' : '') + '><span><img loading="lazy" alt="" width="480" height="480" src="data/thumbs/' + slug(h) + '.webp"></span><b>' + esc(h.name) + '</b><small>' + h.dof + ' DoF' + '</small></a>').join('');
 }
 for (const k of ['s-name', 's-dof']) $(k).onclick = () => { $('s-name').setAttribute('aria-pressed', k === 's-name'); $('s-dof').setAttribute('aria-pressed', k === 's-dof'); gallery(); };
 for (const id of ['grid', 'cmp-body']) $(id).addEventListener('click', e => { if (e.target.closest('a')) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
@@ -405,7 +399,7 @@ try {
   Object.assign(key.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2, near: 2, far: 9 }); scene.add(key);
   const rim = new THREE.DirectionalLight('#f3f6ff', 1.1); rim.position.set(4, 1.5, -3); scene.add(rim);
   const ro = new ResizeObserver(size); ro.observe($('stage'));
-} catch { $('msg').textContent = t('이 브라우저에서는 3D(WebGL)를 켤 수 없습니다.', 'This browser cannot show 3D (WebGL).'); }
+} catch { $('msg').textContent = 'This browser cannot show 3D (WebGL).'; }
 
 function size() {
   const w = $('stage').clientWidth, h = $('stage').clientHeight; if (!w || !h) return;
@@ -476,7 +470,7 @@ const load = h => loads[h.id] ??= new Promise((ok, no) => {
 });
 function details() {
   const h = hand; $('name').textContent = h.name; $('maker').textContent = h.maker; $('count').textContent = (HANDS.indexOf(h) + 1) + ' / ' + HANDS.length; document.title = h.name + ' | ' + $('site').textContent;
-  $('spec').innerHTML = [[t('자유도', 'Degrees of freedom'), h.dof], [t('움직이는 관절', 'Moving joints'), h.joints], [t('라이선스', 'Licence'), h.license.replace(/ Licen[sc]e.*$/, '').replace('Permissive Software', 'PSL v2')]].map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + esc(b) + '</dd></div>').join('');
+  $('spec').innerHTML = [['Degrees of freedom', h.dof], ['Moving joints', h.joints], ['License', h.license.replace(/ Licen[sc]e.*$/, '').replace('Permissive Software', 'PSL v2')]].map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + esc(b) + '</dd></div>').join('');
 }
 async function show(h) {
   hand = h;
@@ -485,7 +479,7 @@ async function show(h) {
   if (!h.grip) set({ grip: 0 });
   $('grid').querySelectorAll('a').forEach(a => a.hash === '#' + slug(h) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   if (!renderer) return;
-  $('stage').classList.add('busy'); $('msg').textContent = t('모델을 불러오는 중', 'Loading model');
+  $('stage').classList.add('busy'); $('msg').textContent = 'Loading model';
   try {
     const data = await load(h); if (hand !== h) return;
     if (shown) { gRoll.remove(shown.root); shown.free(); }
@@ -493,7 +487,7 @@ async function show(h) {
     if (saved?.id === h.id) for (const n of shown.nodes) if (n.l && Number.isFinite(saved.q?.[n.j])) tq[n.j] = Math.min(n.hi, Math.max(n.lo, saved.q[n.j]));
     saved = null; nq = { ...tq }; joints(); $('msg').textContent = ''; draw();
     const i = HANDS.indexOf(h); load(HANDS[(i + 1) % HANDS.length]).catch(() => {});
-  } catch (e) { if (hand === h) { console.error(e); $('msg').textContent = t('모델을 불러오지 못했습니다. 다른 손을 골라 주세요.', 'This model did not load. Please pick another hand.'); } }
+  } catch (e) { if (hand === h) { console.error(e); $('msg').textContent = 'This model did not load. Please pick another hand.'; } }
   if (hand === h) $('stage').classList.remove('busy');
 }
 
