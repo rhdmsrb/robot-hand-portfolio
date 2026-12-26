@@ -88,12 +88,13 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
   header{grid-row:1}.about{align-self:start}.panel{grid-column:2;align-self:start}h2{font-size:36px}.band{padding-inline:24px}
 }
 @media(max-width:640px){
-  .cols{grid-template-columns:1fr}.figs{gap:16px 10px;grid-template-columns:1fr 1fr}header nav{gap:16px}header nav a,header nav button{font-size:14px}#who{display:none}
+  .cols{grid-template-columns:1fr}.figs{gap:16px 10px;grid-template-columns:1fr 1fr}header nav{gap:16px}header nav a,header nav button{font-size:14px}#who span{display:none}#who a{font-size:14px;margin:0}
   .hero{display:flex;flex-direction:column;padding:0 20px 20px}header{height:56px;order:-1}.panel,.about{align-self:stretch}.stage{height:43svh;margin:0 -20px;flex:none}
   .about{display:grid;grid-template-columns:1fr auto;align-items:end;margin-bottom:14px}.about h2{font-size:30px;grid-column:1}.about>p{grid-column:1;margin-top:4px}
   .step{grid-column:2;grid-row:1/3;margin:0 -12px 0 0}.about dl{display:none}
   .row{margin-bottom:4px}.box{min-height:calc(var(--n,4)*68px)}.band{padding-inline:20px}.grid{grid-template-columns:1fr 1fr;gap:24px 10px}footer .in{grid-template-columns:1fr}
 }
+@media(max-width:389px){header nav{gap:10px}}@media(max-width:374px){#who{display:none}}
 @media(max-width:440px){footer ul{columns:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #fnote.ask{color:#141414;font-weight:600}
@@ -327,7 +328,7 @@ function speak() {
   for (const [id, ko, en] of [['prev', '이전 손', 'Previous hand'], ['next', '다음 손', 'Next hand'], ['view', '선택한 로봇 손의 3D 모델. 드래그하면 회전합니다.', '3D model of the selected robot hand. Drag to turn it.']]) $(id).setAttribute('aria-label', t(ko, en));
   const me = window.PROFILE || {}, name = t(me.name, me.nameEn) || me.name || me.nameEn, role = t(me.role, me.roleEn) || me.role || me.roleEn;
   $('site').textContent = name || t('로봇 핸드 포트폴리오', 'Robot hands');
-  $('who').hidden = !role && !me.links?.length; $('who').innerHTML = esc(role || '') + (me.links || []).map(([n, u]) => '<a href="' + esc(u) + '">' + esc(n) + '</a>').join('');
+  $('who').hidden = !role && !me.links?.length; $('who').innerHTML = (role ? '<span>' + esc(role) + '</span>' : '') + (me.links || []).map(([n, u]) => '<a href="' + esc(u) + '">' + esc(n) + '</a>').join('');
   $('figs').innerHTML = [['input', t('입력 손동작', 'Input')], ...['wuji_wujihandv2', 'sharpa_wave', 'cmu_leaphandv1', 'ethz_orcahandv2', 'brainco_revo2'].map(id => { const h = HANDS.find(h => h.id === id); return [slug(h), h.name]; })].map(([f, n]) => '<li><img loading="lazy" width="480" height="480" alt="" src="data/figs/' + f + '.webp">' + esc(n) + '</li>').join('');
   $('result').textContent = t('예시 동작으로 재보면, 손가락 전체를 움직일 수 있는 19종 중 15종에서 엄지와 각 손끝의 간격이 4mm 이하로 맞습니다. 나머지 4종은 관절이 여섯 개뿐이라 약지나 소지에서 10~31mm가 남습니다.', 'On the example motion, 15 of the 19 hands with movable fingers bring the thumb within 4 mm of every fingertip. The other 4 have only six driven joints and stay 10 to 31 mm short at the ring finger or pinky.');
   buttons(); gallery(); details();
