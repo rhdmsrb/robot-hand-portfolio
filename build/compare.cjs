@@ -1,11 +1,11 @@
 // Scores every hand on the scripted motion and writes data/compare.js for the comparison table.
-//   tip:  fingertip position error of the four fingers in the poses without a pinch, median, % of finger length
+//   tip:  fingertip position error of the four fingers in the poses without a pinch, mean, % of finger length
 //   gap:  thumb-to-fingertip distance while pinching each finger, mm (null when the hand has no such finger)
 //   best: the smallest distance any joint angles inside the limits can reach, mm, found by search
 const fs = require('fs'), path = require('path'), at = p => path.join(__dirname, '..', p);
 global.window = {}; require(at('data/index.js')); require(at('retarget.js')); const R = window.RETARGET;
 let seed = 1; const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-const mid = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : null, r1 = v => v == null ? null : +v.toFixed(1);
+const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null, mid = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : null, r1 = v => v == null ? null : +v.toFixed(1);
 // Random starts, then a shrinking coordinate search on the thumb and that finger only.
 function closest(rig, dummy, f, start) {
   const vars = rig.vars.filter(v => v.f === 0 || v.f === f), gap = q => rig.measure(q, dummy).find(m => m.f === f).gap * 1000; let top = 1e9;
@@ -27,7 +27,7 @@ for (const h of window.HANDS) {
     else { const m = rig.measure(q, f).find(m => m.f === pinch); if (m && m.gap != null) { gaps[pinch].push(m.gap * 1000); q0[pinch] = q; } }
   }
   const has = rig.fingers.map(g => g.f);
-  out[h.id] = { tip: r1(mid(tip)), deg: r1(mid(deg)), driven: rig.vars.length, gap: [1, 2, 3, 4].map(f => r1(mid(gaps[f]))), best: [1, 2, 3, 4].map(f => gaps[f].length ? r1(closest(rig, dummy, f, q0[f])) : null) };
+  out[h.id] = { tip: r1(avg(tip)), deg: r1(avg(deg)), driven: rig.vars.length, gap: [1, 2, 3, 4].map(f => r1(mid(gaps[f]))), best: [1, 2, 3, 4].map(f => gaps[f].length ? r1(closest(rig, dummy, f, q0[f])) : null) };
   console.log(h.id.padEnd(20), 'dof', h.dof, 'driven', rig.vars.length, 'thumb', rig.vars.filter(v => !v.f).length, 'fingers', has.join(''), 'tip', out[h.id].tip, 'deg', out[h.id].deg, 'gap', out[h.id].gap.join(' '), '| best', out[h.id].best.join(' '));
 }
 fs.writeFileSync(at('data/compare.js'), 'window.COMPARE=' + JSON.stringify(out).replace(/\},/g, '},\n') + ';\n');

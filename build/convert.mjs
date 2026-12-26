@@ -116,6 +116,8 @@ for (const line of fs.readFileSync(path.join(SRC, 'SOURCES.md'), 'utf8').split('
     lo: +(j.limit?.lower ?? 0), hi: +(j.limit?.upper ?? 0),
     mimic: j.mimic && [String(j.mimic.joint), +(j.mimic.multiplier ?? 1), +(j.mimic.offset ?? 0)],
   }));
+  // Joint zero offsets that a URDF lost (see tune.json): shift the limits so that zero is the drawn pose.
+  for (const [k, ref] of Object.entries(TUNE[id]?.ref || {})) { const j = joints.find(j => j.name === k); if (!j) throw new Error(id + ': no joint ' + k); j.lo -= ref; j.hi -= ref; }
   const kids = n => joints.filter(j => j.parent === n);
   const count = n => 1 + kids(n).reduce((s, j) => s + count(j.child), 0);
   const root = Object.keys(links).filter(n => !joints.some(j => j.child === n)).sort((a, b) => count(b) - count(a))[0];

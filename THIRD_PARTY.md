@@ -4,7 +4,7 @@
 
 ## Robot hand models (`data/*.js`, `data/thumbs`, `data/figs`)
 
-The URDFs and meshes were downloaded from https://allhandsup.org/hands_urdf/ on 2026-12-13. The files here are **modified**: each hand's URDF and visual meshes were simplified to about a quarter of the triangles, given muted colours, turned upright and packed into one file. Collision meshes are left out. Names and trademarks belong to their owners, who have not endorsed this project.
+The URDFs and meshes were downloaded from https://allhandsup.org/hands_urdf/ on 2026-12-13. The files here are **modified**: each hand's URDF and visual meshes were simplified to about a quarter of the triangles, given muted colours, turned upright and packed into one file. Collision meshes are left out. For Orcahand V1, the joint limits were also corrected with the `ref` offsets from the maker's MJCF file (see `build/tune.json`). Names and trademarks belong to their owners, who have not endorsed this project.
 
 | Hand | Maker | Maker's source | Licence | Text |
 |---|---|---|---|---|

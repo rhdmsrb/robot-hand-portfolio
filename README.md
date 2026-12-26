@@ -15,7 +15,7 @@
 - `build/compare.cjs`: 손끝 오차, 집기 간격, 가능한 최소 간격을 재서 비교표 데이터 `data/compare.js`를 생성 (`npm run compare`)
 - `build/figs.mjs`: 설명용 이미지 `data/figs` 생성
 - `build/convert.mjs`: URDF와 STL을 `data/*.js`로 변환
-- `build/tune.json`: 손별 방향과 쥐기 자세 보정
+- `build/tune.json`: 손별 방향과 쥐기 자세 보정, Orcahand V1 URDF에서 빠진 관절 영점(`ref`) 보정
 - `build/thumbs.mjs`: 설치된 Chrome으로 썸네일 생성
 
 다시 만들기: `cd build && npm install && npm run build && npm run thumbs`

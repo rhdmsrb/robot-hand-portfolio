@@ -18,5 +18,16 @@
       "r_thumb_mcp": 0.6,
       "r_thumb_ip": 0.7
     }
+  },
+  "ethz_orcahandv1": {
+    "ref": {
+      "right_wrist": -0.15,
+      "right_thumb_abd": -0.73304,
+      "right_thumb_pip": -0.58496,
+      "right_thumb_dip": -0.50477,
+      "right_index_abd": -0.4,
+      "right_ring_abd": 0.17,
+      "right_pinky_abd": 0.52333
+    }
   }
 }
