@@ -16,6 +16,7 @@ Open `index.html` directly in a browser to run it locally. No server is needed, 
 - `build/convert.mjs`: converts URDF and STL files to `data/*.js`
 - `build/tune.json`: per-hand orientation and grip settings, and the joint zero offsets (`ref`) missing from the Orcahand V1 URDF
 - `build/compare.cjs`: measures fingertip error, pinch gaps and the smallest reachable gap, and writes `data/compare.js` (`npm run compare`)
+- `build/physics/`: MuJoCo grasp test. `export.cjs` writes the hands and motions, `grasp.py` runs the trials, `pack.cjs` writes `data/grasp.js` and the replays in `data/grasp/`
 - `build/check-retarget.cjs`: runs the example motion on every hand and prints fingertip error and solve time
 - `build/figs.mjs`, `build/thumbs.mjs`: render the images with an installed Chrome
 
@@ -28,6 +29,18 @@ cd build
 npm install
 HANDS_SRC=/path/to/hands npm run build
 npm run thumbs
+```
+
+## Grasp test
+
+Runs from the files in this repository, no original URDFs needed. The full test takes about 6 minutes on 10 cores.
+
+```sh
+cd build/physics
+python3 -m venv venv && venv/bin/pip install mujoco numpy
+node export.cjs in
+venv/bin/python grasp.py in out.json            # add --open for the control, or --friction / --force to vary
+node pack.cjs out.json
 ```
 
 ## Licenses

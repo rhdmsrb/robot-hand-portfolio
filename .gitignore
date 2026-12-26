@@ -1,2 +1,6 @@
 node_modules/
 .DS_Store
+build/physics/venv/
+build/physics/in/
+build/physics/out*.json
+__pycache__/
