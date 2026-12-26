@@ -12,6 +12,7 @@
 - `data/hand_landmarker.js`: MediaPipe 손 인식 모델 (Google, Apache 2.0). 카메라를 켤 때만 불러옵니다
 - `vendor/mediapipe/`: MediaPipe 실행 파일 0.10.21 (Google, Apache 2.0). 웹서버에 올렸을 때 쓰고, 파일을 직접 열면 CDN에서 받습니다
 - `build/check-retarget.cjs`: 예시 동작을 20종에 적용해 손끝 오차와 계산 시간을 출력
+- `build/compare.cjs`: 손끝 오차, 집기 간격, 가능한 최소 간격을 재서 비교표 데이터 `data/compare.js`를 생성 (`npm run compare`)
 - `build/figs.mjs`: 설명용 이미지 `data/figs` 생성
 - `build/convert.mjs`: URDF와 STL을 `data/*.js`로 변환
 - `build/tune.json`: 손별 방향과 쥐기 자세 보정

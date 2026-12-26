@@ -77,7 +77,12 @@ input:disabled{opacity:.35;cursor:not-allowed}
 .grid img{width:100%;height:100%;object-fit:contain;display:block;transition:transform 260ms var(--out)}
 .grid b{display:block;margin-top:12px;font-weight:600;font-size:15px;line-height:1.35}.grid small{font-size:14px;color:var(--dim);display:block}
 .grid a[aria-current] span{box-shadow:inset 0 0 0 1.5px var(--ink)}
-@media(hover:hover) and (pointer:fine){.grid a:hover img{transform:scale(1.04)}header a:hover,.presets button:hover,.bar button:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}}
+@media(hover:hover) and (pointer:fine){.grid a:hover img{transform:scale(1.04)}.cmp a:hover,header a:hover,.presets button:hover,.bar button:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}}
+.cols.three{margin:0 0 48px}
+.cmp{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.cmp th{font-weight:500;text-align:left}.cmp thead th{font-size:14px;font-weight:400;color:var(--dim);padding:4px 12px 8px 0;vertical-align:bottom}
+.cmp tbody tr{border-top:1px solid var(--line)}.cmp tbody th,.cmp tbody td{height:44px;padding:0 12px 0 0}.cmp tbody a{text-decoration:none;display:block;padding:10px 0}.cmp .n{width:72px}
+.cmp .err{width:34%;padding-right:32px}.cmp td.err div{display:inline-block;vertical-align:middle;width:calc(100% - 60px)}.cmp i{display:block;height:10px;min-width:2px;background:#6b6b68;border-radius:0 4px 4px 0}.cmp td b{display:inline-block;width:60px;text-align:right;font-weight:500}
+.cmp thead .mid{text-align:center;padding-inline:0}.cmp tbody .gap{width:76px;padding:2px 1px;text-align:center}.gap span{display:grid;place-items:center;height:40px;border-radius:4px;background:rgb(20 20 20/.05)}.gap.far span{background:#141414;color:#fff;font-weight:600}.gap.none span{background:none;color:var(--dim)}.how .in>.cmp+.note{margin:20px 0 0;max-width:86ch;font-size:14px}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--dim)}footer .in{display:grid;grid-template-columns:1fr 2fr;gap:28px 48px}
 footer .in h2{font-size:22px;letter-spacing:-.02em;color:var(--ink)}footer p{max-width:62ch}
 footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}footer li{break-inside:avoid;padding:6px 0}footer b{font-weight:500;color:var(--ink)}
@@ -88,6 +93,7 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
   header{grid-row:1}.about{align-self:start}.panel{grid-column:2;align-self:start}h2{font-size:36px}.band{padding-inline:24px}
 }
 @media(max-width:640px){
+  .wide{display:none}.cmp{font-size:14px}.cmp thead th{font-size:12px;padding-right:6px}.cmp tbody th,.cmp tbody td{padding-right:6px}.cmp .n{width:40px}.cmp .err{width:52px;padding-right:8px}.cmp td.err div{display:none}.cmp td b{width:auto}.cmp tbody .gap{width:38px}.gap span{height:36px;font-size:13px}
   .cols{grid-template-columns:1fr}.figs{gap:16px 10px;grid-template-columns:1fr 1fr}header nav{gap:16px}header nav a,header nav button{font-size:14px}#who span{display:none}#who a{font-size:14px;margin:0}
   .hero{display:flex;flex-direction:column;padding:0 20px 20px}header{height:56px;order:-1}.panel,.about{align-self:stretch}.stage{height:43svh;margin:0 -20px;flex:none}
   .about{display:grid;grid-template-columns:1fr auto;align-items:end;margin-bottom:14px}.about h2{font-size:30px;grid-column:1}.about>p{grid-column:1;margin-top:4px}
@@ -105,7 +111,7 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
 <main>
 <section class="hero">
   <div class="stage" id="stage"><canvas id="view" aria-label="선택한 로봇 손의 3D 모델. 드래그하면 회전합니다."></canvas><p class="msg" id="msg" role="status"></p></div>
-  <header><h1 id="site"></h1><p id="who" hidden></p><nav><a href="#how" data-en="How it works">만든 방법</a><a href="#collection" data-en="Collection">컬렉션</a><button id="lang"></button></nav></header>
+  <header><h1 id="site"></h1><p id="who" hidden></p><nav><a href="#how" data-en="How it works">만든 방법</a><a href="#compare" class="wide" data-en="Comparison">비교</a><a href="#collection" data-en="Collection">컬렉션</a><button id="lang"></button></nav></header>
   <div class="about">
     <h2 id="name"></h2><p id="maker"></p>
     <dl id="spec"></dl>
@@ -126,8 +132,18 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
   <div class="cols">
     <div><h3 data-en="Converting the models">모델 변환</h3><p data-en="A script reads each URDF and its STL meshes, cuts 4.94 million triangles to 1.19 million, and packs each hand into one file of about 1.2 MB. Only the hand on screen and the next one are loaded.">스크립트가 URDF와 STL 메시를 읽어 삼각형을 494만 개에서 119만 개로 줄이고, 손마다 평균 1.2MB 파일 하나로 묶습니다. 화면에 보이는 손과 다음 손만 불러옵니다.</p><p data-en="The files disagree on which way is up, so fingertip positions are used to turn each hand upright with its palm to the viewer.">파일마다 기준 방향이 달라서, 손끝 위치를 이용해 손가락은 위로, 손바닥은 앞으로 오도록 맞췄습니다.</p></div>
     <div><h3 data-en="Moving a human pose to a robot">사람 손동작 옮기기</h3><p data-en="MediaPipe finds 21 points on the hand. Its picture points are accurate for open fingers and its 3D points for a closed fist, so the two are merged. Fingers are then measured in the palm's own frame, relative to their length, so size no longer matters.">MediaPipe가 손에서 21개 점을 찾습니다. 편 손가락은 화면 좌표가, 쥔 주먹은 3D 좌표가 더 정확해서 둘을 합칩니다. 그다음 손바닥 기준 좌표로 바꾸고 길이로 나누어, 손 크기에 상관없이 비교합니다.</p><p data-en="Damped least squares then finds joint angles inside the URDF limits that match the direction of every finger bone as well as the fingertip. When the thumb nears a fingertip, closing that gap takes priority, so a pinch stays a pinch.">감쇠 최소제곱법으로 URDF 한계 안에서 손끝 위치와 마디마다의 방향이 함께 맞는 관절 각도를 풉니다. 엄지가 손끝에 가까워지면 그 간격을 맞추는 것을 우선해, 집는 동작이 그대로 유지됩니다.</p></div>
-    <div><h3 data-en="Limits">한계</h3><p id="result"></p><p data-en="Collisions are not checked, so parts can pass through each other. The solver works on geometry only and has not been tested on a physical hand.">충돌은 계산하지 않아 부품이 서로 겹칠 수 있습니다. 기하만 다루며, 실제 로봇 손에서 시험한 것은 아닙니다.</p></div>
+    <div><h3 data-en="Limits">한계</h3><p data-en="The comparison below uses a scripted motion. Following a camera adds the error of the hand tracker on top.">아래 비교는 정해진 동작으로 잰 값입니다. 카메라로 따라 할 때는 손 인식 오차가 더해집니다.</p><p data-en="Collisions are not checked, so parts can pass through each other. The solver works on geometry only and has not been tested on a physical hand.">충돌은 계산하지 않아 부품이 서로 겹칠 수 있습니다. 기하만 다루며, 실제 로봇 손에서 시험한 것은 아닙니다.</p></div>
   </div>
+</div></section>
+<section class="band how" id="compare"><div class="in">
+  <div class="bar"><h2 data-en="19 hands, one motion">같은 동작, 19종 비교</h2><div><button id="c-tip" aria-pressed="true" data-en="By error">오차순</button><button id="c-dof" aria-pressed="false" data-en="By DoF">자유도순</button></div></div>
+  <div class="cols three">
+    <div><h3 data-en="Four hands cannot close every pinch">4종은 집기를 끝까지 못 합니다</h3><p data-en="Of the 19 hands compared, 15 bring the thumb within 4 mm of every finger they have. Revo2, RH56F1, Ability Hand and RY-H5 stop 10 to 31 mm short at the ring finger or pinky.">비교한 19종 중 15종은 엄지가 모든 손가락 끝에 4mm 이내로 닿습니다. Revo2, RH56F1, Ability Hand, RY-H5는 약지나 소지에서 10~31mm가 남습니다.</p></div>
+    <div><h3 data-en="The hand is the limit, not the solver">계산이 아니라 손의 한계입니다</h3><p data-en="For those four I also searched all joint angles inside the limits for the smallest possible gap. It matched the solver to 0.1 mm, and the search found no closer pose in these models.">이 4종은 한계 안의 관절 각도를 따로 탐색해 가능한 최소 간격도 구했습니다. 계산 결과와 0.1mm까지 같았으므로, 이 모델에서는 더 가까운 자세를 찾을 수 없었습니다.</p></div>
+    <div><h3 data-en="More joints help, but do not decide it">자유도가 전부는 아닙니다</h3><p data-en="Median fingertip error is 16.3% of finger length for hands with 6 DoF and 1.1% from 16 DoF up. Yet RY-H2 closes all four pinches with 6, and the two 17 DoF Orcahands differ widely: 14.9% for V1, 1.1% for V2.">손끝 오차의 중앙값은 자유도 6인 손이 손가락 길이의 16.3%, 16 이상인 손이 1.1%입니다. 하지만 RY-H2는 자유도 6으로도 네 손가락에 모두 닿고, 자유도 17인 Orcahand는 V1이 14.9%, V2가 1.1%로 크게 다릅니다.</p></div>
+  </div>
+  <table class="cmp"><thead id="cmp-head"></thead><tbody id="cmp-body"></tbody></table>
+  <p class="note" data-en="Measured on the scripted example motion, not a camera. Fingertip error: median distance between target and robot fingertip over five poses without a pinch, as a share of finger length. Gap: distance between thumb tip and fingertip points while pinching. Dark cells are over 4 mm. ROHand is left out because only its thumb can be driven here.">카메라가 아니라 정해진 예시 동작으로 쟀습니다. 손끝 오차는 집지 않는 다섯 자세에서 목표와 로봇 손끝 사이 거리의 중앙값을 손가락 길이로 나눈 값입니다. 간격은 집는 자세에서 엄지 끝점과 손가락 끝점 사이의 거리이며, 4mm를 넘으면 어둡게 표시했습니다. ROHand는 여기서 엄지만 움직일 수 있어 뺐습니다.</p>
 </div></section>
 <section class="band" id="collection"><div class="in">
   <div class="bar"><h2 data-en="Collection">전체 컬렉션</h2><div><button id="s-name" aria-pressed="true" data-en="By name">이름순</button><button id="s-dof" aria-pressed="false" data-en="By DoF">자유도순</button></div></div>
@@ -140,7 +156,7 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
   <p><a href="https://github.com/rhdmsrb/robot-hand-portfolio/blob/main/THIRD_PARTY.md" data-en="Licences and sources">라이선스와 출처 전문</a></p>
   <ul id="credits"></ul></div>
 </div></footer>
-<script src="data/index.js"></script><script src="data/profile.js"></script><script src="retarget.js"></script>
+<script src="data/index.js"></script><script src="data/compare.js"></script><script src="data/profile.js"></script><script src="retarget.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -330,10 +346,18 @@ function speak() {
   $('site').textContent = name || t('로봇 핸드 포트폴리오', 'Robot hands');
   $('who').hidden = !role && !me.links?.length; $('who').innerHTML = (role ? '<span>' + esc(role) + '</span>' : '') + (me.links || []).map(([n, u]) => '<a href="' + esc(u) + '">' + esc(n) + '</a>').join('');
   $('figs').innerHTML = [['input', t('입력 손동작', 'Input')], ...['wuji_wujihandv2', 'sharpa_wave', 'cmu_leaphandv1', 'ethz_orcahandv2', 'brainco_revo2'].map(id => { const h = HANDS.find(h => h.id === id); return [slug(h), h.name]; })].map(([f, n]) => '<li><img loading="lazy" width="480" height="480" alt="" src="data/figs/' + f + '.webp">' + esc(n) + '</li>').join('');
-  $('result').textContent = t('예시 동작으로 재보면, 손가락 전체를 움직일 수 있는 19종 중 15종에서 엄지와 각 손끝의 간격이 4mm 이하로 맞습니다. 나머지 4종은 관절이 여섯 개뿐이라 약지나 소지에서 10~31mm가 남습니다.', 'On the example motion, 15 of the 19 hands with movable fingers bring the thumb within 4 mm of every fingertip. The other 4 have only six driven joints and stay 10 to 31 mm short at the ring finger or pinky.');
-  buttons(); gallery(); details();
+  buttons(); compare(); gallery(); details();
 }
 $('lang').onclick = () => { lang = t('en', 'ko'); try { localStorage.setItem('lang', lang); } catch {} speak(); joints(); };
+
+/* ---------- comparison ---------- */
+function compare() {
+  const byDof = $('c-dof').getAttribute('aria-pressed') === 'true', C = window.COMPARE, mm = v => v == null ? '<td class="gap none"><span aria-label="' + t('손가락 없음', 'No such finger') + '">–</span></td>' : '<td class="gap' + (v > 4 ? ' far' : '') + '"><span>' + v.toFixed(1) + '</span></td>';
+  const list = HANDS.filter(h => C[h.id]?.tip != null).sort((a, b) => (byDof ? b.dof - a.dof : 0) || C[a.id].tip - C[b.id].tip);
+  $('cmp-head').innerHTML = '<tr><th scope="col" rowspan="2">' + t('손', 'Hand') + '</th><th scope="col" rowspan="2" class="n">' + t('자유도', 'DoF') + '</th><th scope="col" rowspan="2" class="err">' + t('손끝 오차', 'Fingertip error') + '</th><th scope="colgroup" colspan="4" class="mid">' + t('엄지와의 간격 (mm)', 'Gap to thumb (mm)') + '</th></tr><tr>' + t(['검지', '중지', '약지', '소지'], ['Index', 'Middle', 'Ring', 'Pinky']).map(f => '<th scope="col" class="mid">' + f + '</th>').join('') + '</tr>';
+  $('cmp-body').innerHTML = list.map(h => { const c = C[h.id]; return '<tr><th scope="row"><a href="#' + slug(h) + '">' + esc(h.name) + '</a></th><td class="n">' + h.dof + '</td><td class="err"><div><i style="width:' + c.tip / 20 * 100 + '%"></i></div><b>' + c.tip.toFixed(1) + '%</b></td>' + c.gap.map(mm).join('') + '</tr>'; }).join('');
+}
+for (const k of ['c-tip', 'c-dof']) $(k).onclick = () => { $('c-tip').setAttribute('aria-pressed', k === 'c-tip'); $('c-dof').setAttribute('aria-pressed', k === 'c-dof'); compare(); };
 
 /* ---------- gallery ---------- */
 function gallery() {
@@ -342,7 +366,7 @@ function gallery() {
   $('grid').innerHTML = list.map(h => '<a href="#' + slug(h) + '"' + (h === hand ? ' aria-current="true"' : '') + '><span><img loading="lazy" alt="" width="480" height="480" src="data/thumbs/' + slug(h) + '.webp"></span><b>' + esc(h.name) + '</b><small>' + t('자유도 ' + h.dof, h.dof + ' DoF') + '</small></a>').join('');
 }
 for (const k of ['s-name', 's-dof']) $(k).onclick = () => { $('s-name').setAttribute('aria-pressed', k === 's-name'); $('s-dof').setAttribute('aria-pressed', k === 's-dof'); gallery(); };
-$('grid').addEventListener('click', e => { if (e.target.closest('a')) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+for (const id of ['grid', 'cmp-body']) $(id).addEventListener('click', e => { if (e.target.closest('a')) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
 $('credits').innerHTML = HANDS.map(h => '<li><b>' + esc(h.name) + '</b><br>' + esc(h.maker) + ', ' + esc(h.license) + '</li>').join('');
 const step = d => { const i = HANDS.indexOf(hand); location.hash = slug(HANDS[(i + d + HANDS.length) % HANDS.length]); };
 $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);

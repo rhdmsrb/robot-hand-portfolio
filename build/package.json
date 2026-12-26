@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node convert.mjs",
-    "thumbs": "node thumbs.mjs"
+    "thumbs": "node thumbs.mjs",
+    "compare": "node compare.cjs"
   },
   "dependencies": {
     "fast-xml-parser": "^4.5.0",
