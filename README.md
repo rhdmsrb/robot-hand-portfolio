@@ -1,5 +1,9 @@
 # 로봇 핸드 포트폴리오
 
+**바로 보기:** https://rhdmsrb.github.io/robot-hand-portfolio/
+
+로봇 손 20종을 yaw, pitch, roll과 관절별 슬라이더로 돌려 보고, 카메라로 내 손을 따라 하게 할 수 있는 페이지입니다. 카메라 영상은 기기 안에서만 처리됩니다.
+
 `index.html`을 브라우저로 열면 됩니다. 서버는 필요 없고, three.js와 글꼴을 CDN에서 받으므로 인터넷 연결은 필요합니다.
 
 - `data/`: 상위 폴더의 URDF와 STL에서 만든 웹용 모델과 썸네일 (직접 고치지 않음)
@@ -16,3 +20,7 @@
 다시 만들기: `cd build && npm install && npm run build && npm run thumbs`
 
 iCloud 동기화 폴더에서는 STL을 다시 내려받느라 느릴 수 있습니다. 이때는 원본을 동기화되지 않는 폴더에 복사하고 `HANDS_SRC=<복사한 폴더>`를 지정하세요.
+
+## 라이선스
+
+로봇 모델과 MediaPipe는 각 주인의 라이선스를 따릅니다. 출처와 원문은 [THIRD_PARTY.md](THIRD_PARTY.md)와 `licenses/`에 있습니다.
