@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>로봇 핸드 포트폴리오</title>
+<meta name="claude:search" content="로봇 손 20종을 3D로 돌려보는 포트폴리오. Yaw, pitch, roll 슬라이더를 움직이면 손이 함께 회전하고, 쥐기 슬라이더로 손가락을 굽히거나 관절 탭에서 손가락 관절을 하나씩 움직인다. 손 따라 하기 탭은 카메라 앞의 손이나 예시 동작을 로봇 손에 옮긴다. 만든 방법 설명과 영어 전환이 있다. 밝은 회색 스튜디오 배경의 큰 3D 뷰어와 썸네일 갤러리로 구성된 robot hand URDF viewer, gripper gallery.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light;--ink:#141414;--dim:#5c5c5a;--line:rgb(20 20 20/.16);--bg:#eeeeec;--out:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased}
+h1,h2,p,dl,dd{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
+
+.hero{position:relative;height:100svh;min-height:660px;max-height:1080px;padding:0 40px 40px;display:grid;grid-template:auto minmax(0,1fr)/264px minmax(0,1fr) 284px;
+  background:radial-gradient(60% 62% at 50% 44%,#f1f1ef 0,#dededb 55%,#cbcbc7 100%)}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;height:76px;position:relative}
+h1{font-size:15px;font-weight:600}header a{font-size:15px;text-decoration:none;padding:12px 0}
+.stage{position:absolute;inset:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;transition:opacity 200ms var(--out)}
+canvas:active{cursor:grabbing}.busy canvas{opacity:.25}
+.msg{position:absolute;inset:auto 0 32px;text-align:center;font-size:14px;color:var(--dim)}
+.about{position:relative;align-self:end;pointer-events:none}.about button{pointer-events:auto}
+h2{font-size:clamp(34px,3.5vw,52px);line-height:1.04;font-weight:600;letter-spacing:-.035em}
+.about>p{margin-top:12px;font-size:15px;color:var(--dim)}
+dl{margin-top:28px;font-size:14px}dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
+dt{color:var(--dim);flex:none}dd{text-align:right;font-weight:500}
+.step{display:flex;align-items:center;gap:4px;margin:20px 0 0 -12px;font-size:14px;font-variant-numeric:tabular-nums}
+.step button{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;transition:transform 140ms var(--out)}
+.step svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.5}
+button:active{transform:scale(.96)}
+header nav{display:flex;gap:24px;align-items:center}header nav button{height:44px;border:0;background:none;padding:0;font-size:15px;cursor:pointer}
+#cam{position:static;width:100%;height:auto;aspect-ratio:4/3;background:#d3d3cf;border-radius:4px;touch-action:auto;cursor:default}
+.go{display:flex;gap:18px}.go button{height:44px;border:0;background:none;padding:0;font-size:15px;font-weight:600;cursor:pointer;transition:transform 140ms var(--out)}
+#follow .note{margin:8px 0 0;min-height:3.1em}
+.how .in>p{max-width:60ch;margin-top:16px;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:40px 0 12px;padding:0;list-style:none}
+.figs img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:linear-gradient(#e6e6e3,#d9d9d5);border-radius:4px}.figs li{font-size:14px;color:var(--dim)}.figs img{margin-bottom:8px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px}.cols h3{margin:0 0 8px;font-size:17px;font-weight:600}.cols p{font-size:15px;color:#3c3c3a}.cols p+p{margin-top:10px}
+.how{border-top:1px solid var(--line)}
+#who{margin-top:0;font-size:14px;color:var(--dim)}#who a{margin-left:14px;padding:12px 0;font-size:14px}
+
+.panel{position:relative;grid-column:3;align-self:end}
+.row{display:grid;grid-template-columns:1fr auto;align-items:baseline;margin-bottom:14px}
+.row label{font-weight:600;font-size:15px}.row label small{font-weight:400;font-size:14px;color:var(--dim);margin-left:8px}
+.num{display:flex;align-items:baseline;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.num input{width:52px;height:32px;border:0;padding:0;background:none;font-size:16px;text-align:right;appearance:textfield;-moz-appearance:textfield}
+.num span{width:14px;padding-left:1px}
+.num input::-webkit-inner-spin-button{appearance:none}
+input[type=range]{--a:0%;--b:0%;--c:var(--ink);grid-column:1/-1;appearance:none;width:100%;height:32px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--line) var(--a),var(--c) var(--a),var(--c) var(--b),var(--line) var(--b))}
+input[type=range]::-moz-range-track{height:2px;background:linear-gradient(90deg,var(--line) var(--a),var(--c) var(--a),var(--c) var(--b),var(--line) var(--b))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0/.08),0 2px 6px rgb(0 0 0/.22);transition:transform 140ms var(--out)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0/.08),0 2px 6px rgb(0 0 0/.22)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
+input:disabled{opacity:.35;cursor:not-allowed}
+[hidden]{display:none!important}
+.tabs,.fingers{display:flex;gap:18px}.tabs{border-bottom:1px solid var(--line);margin-bottom:10px}
+.tabs button,.fingers button{height:44px;border:0;background:none;padding:0;font-size:15px;color:var(--dim);cursor:pointer;transition:transform 140ms var(--out)}
+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:600;box-shadow:0 1px 0 var(--ink)}
+.fingers{justify-content:space-between;gap:4px;margin:-6px 0 4px}.fingers button{font-size:14px;min-width:32px}.fingers button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.box{display:flow-root;min-height:calc(var(--n,4)*78px)}
+.presets span{display:flex;flex:1;gap:18px}
+.note{font-size:14px;color:var(--dim);margin-bottom:14px}
+.presets{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.presets button{height:44px;border:0;background:none;padding:0;font-size:14px;font-weight:500;cursor:pointer;transition:transform 140ms var(--out)}
+#copy{color:var(--dim);min-width:52px;text-align:right}
+
+.band{padding:clamp(56px,8vw,112px) 40px}.in{max-width:1360px;margin:auto}
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:baseline;margin-bottom:32px}
+.bar div{display:flex;gap:20px}.bar button{height:44px;border:0;background:none;padding:0;font-size:15px;color:var(--dim);cursor:pointer}
+.bar button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:36px 12px}
+.grid a{text-decoration:none;display:block}
+.grid span{display:block;aspect-ratio:4/5;background:linear-gradient(#e6e6e3,#d9d9d5);overflow:hidden;border-radius:4px}
+.grid img{width:100%;height:100%;object-fit:contain;display:block;transition:transform 260ms var(--out)}
+.grid b{display:block;margin-top:12px;font-weight:600;font-size:15px;line-height:1.35}.grid small{font-size:14px;color:var(--dim);display:block}
+.grid a[aria-current] span{box-shadow:inset 0 0 0 1.5px var(--ink)}
+@media(hover:hover) and (pointer:fine){.grid a:hover img{transform:scale(1.04)}header a:hover,.presets button:hover,.bar button:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--dim)}footer .in{display:grid;grid-template-columns:1fr 2fr;gap:28px 48px}
+footer .in h2{font-size:22px;letter-spacing:-.02em;color:var(--ink)}footer p{max-width:62ch}
+footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}footer li{break-inside:avoid;padding:6px 0}footer b{font-weight:500;color:var(--ink)}
+@media(max-width:1080px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.cols{gap:28px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:960px){
+  .hero{height:auto;max-height:none;min-height:0;padding:0 24px 28px;grid-template:auto auto auto/1fr 1.15fr;gap:0 40px;background:linear-gradient(#ebebe9,#d6d6d3 52%,#d6d6d3)}
+  .stage{position:relative;inset:auto;grid-area:2/1/3/-1;-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent);height:min(50svh,480px);margin:0 -24px}
+  header{grid-row:1}.about{align-self:start}.panel{grid-column:2;align-self:start}h2{font-size:36px}.band{padding-inline:24px}
+}
+@media(max-width:640px){
+  .cols{grid-template-columns:1fr}.figs{gap:16px 10px;grid-template-columns:1fr 1fr}header nav{gap:16px}header nav a,header nav button{font-size:14px}#who{display:none}
+  .hero{display:flex;flex-direction:column;padding:0 20px 20px}header{height:56px;order:-1}.panel,.about{align-self:stretch}.stage{height:43svh;margin:0 -20px;flex:none}
+  .about{display:grid;grid-template-columns:1fr auto;align-items:end;margin-bottom:14px}.about h2{font-size:30px;grid-column:1}.about>p{grid-column:1;margin-top:4px}
+  .step{grid-column:2;grid-row:1/3;margin:0 -12px 0 0}.about dl{display:none}
+  .row{margin-bottom:4px}.box{min-height:calc(var(--n,4)*68px)}.band{padding-inline:20px}.grid{grid-template-columns:1fr 1fr;gap:24px 10px}footer .in{grid-template-columns:1fr}
+}
+@media(max-width:440px){footer ul{columns:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#fnote.ask{color:#141414;font-weight:600}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main>
+<section class="hero">
+  <div class="stage" id="stage"><canvas id="view" aria-label="선택한 로봇 손의 3D 모델. 드래그하면 회전합니다."></canvas><p class="msg" id="msg" role="status"></p></div>
+  <header><h1 id="site"></h1><p id="who" hidden></p><nav><a href="#how" data-en="How it works">만든 방법</a><a href="#collection" data-en="Collection">컬렉션</a><button id="lang"></button></nav></header>
+  <div class="about">
+    <h2 id="name"></h2><p id="maker"></p>
+    <dl id="spec"></dl>
+    <div class="step"><button id="prev" aria-label="이전 손"><svg viewBox="0 0 20 20"><path d="M17 10H3m5-5-5 5 5 5"/></svg></button><span id="count"></span><button id="next" aria-label="다음 손"><svg viewBox="0 0 20 20"><path d="M3 10h14m-5-5 5 5-5 5"/></svg></button></div>
+  </div>
+  <div class="panel">
+    <div class="tabs"><button id="t-pose" aria-pressed="true" data-en="Pose">자세</button><button id="t-joint" aria-pressed="false" data-en="Joints">관절</button><button id="t-follow" aria-pressed="false" data-en="Mirror my hand">손 따라 하기</button></div>
+    <div class="box" id="box"><div id="sliders"></div><div id="joints" hidden><div class="fingers" id="fingers"></div><div id="jrows"></div></div><div id="follow" hidden><canvas id="cam" width="568" height="426" aria-hidden="true"></canvas><p class="note" id="fnote" role="status"></p><div class="go"><button id="f-cam"></button><button id="f-demo"></button></div></div></div>
+    <p class="note" id="gripnote" hidden data-en="This hand is driven by linkages, so only the thumb base can move.">링크 구동식이라 엄지 뿌리 관절만 움직일 수 있습니다.</p>
+    <div class="presets"><span id="p-pose"><button data-v="0,0,0" data-en="Palm">손바닥</button><button data-v="180,0,0" data-en="Back">손등</button><button data-v="90,0,0" data-en="Side">측면</button><button data-v="-28,12,0" data-en="Reset">초기화</button></span><span id="p-joint" hidden><button id="open1" data-en="Open finger">이 손가락 펴기</button><button id="open" data-en="Open all">모두 펴기</button></span><span id="p-follow" hidden><button id="f-turn" aria-pressed="true"></button><button id="f-move" aria-pressed="true"></button></span><button id="copy"></button></div>
+  </div>
+</section>
+<section class="band how" id="how"><div class="in">
+  <h2 data-en="How it works">만든 방법</h2>
+  <p data-en="Every robot hand has a different number of fingers, joints and proportions. This project puts 20 of them in one browser page, with no install, and lets one human hand drive them all.">로봇 손은 손가락 수도, 관절 수도, 비율도 모두 다릅니다. 이 프로젝트는 20종을 설치 없이 브라우저 한 페이지에 모으고, 사람 손 하나로 모두 움직이게 합니다.</p>
+  <ul class="figs" id="figs"></ul>
+  <p class="note" data-en="One input motion, pinching thumb to index finger, solved for five different hands.">엄지와 검지를 맞대는 같은 입력을 서로 다른 다섯 손에 옮긴 결과입니다.</p>
+  <div class="cols">
+    <div><h3 data-en="Converting the models">모델 변환</h3><p data-en="A script reads each URDF and its STL meshes, cuts 4.94 million triangles to 1.19 million, and packs each hand into one file of about 1.2 MB. Only the hand on screen and the next one are loaded.">스크립트가 URDF와 STL 메시를 읽어 삼각형을 494만 개에서 119만 개로 줄이고, 손마다 평균 1.2MB 파일 하나로 묶습니다. 화면에 보이는 손과 다음 손만 불러옵니다.</p><p data-en="The files disagree on which way is up, so fingertip positions are used to turn each hand upright with its palm to the viewer.">파일마다 기준 방향이 달라서, 손끝 위치를 이용해 손가락은 위로, 손바닥은 앞으로 오도록 맞췄습니다.</p></div>
+    <div><h3 data-en="Moving a human pose to a robot">사람 손동작 옮기기</h3><p data-en="MediaPipe finds 21 points on the hand. Its picture points are accurate for open fingers and its 3D points for a closed fist, so the two are merged. Fingers are then measured in the palm's own frame, relative to their length, so size no longer matters.">MediaPipe가 손에서 21개 점을 찾습니다. 편 손가락은 화면 좌표가, 쥔 주먹은 3D 좌표가 더 정확해서 둘을 합칩니다. 그다음 손바닥 기준 좌표로 바꾸고 길이로 나누어, 손 크기에 상관없이 비교합니다.</p><p data-en="Damped least squares then finds joint angles inside the URDF limits that match the direction of every finger bone as well as the fingertip. When the thumb nears a fingertip, closing that gap takes priority, so a pinch stays a pinch.">감쇠 최소제곱법으로 URDF 한계 안에서 손끝 위치와 마디마다의 방향이 함께 맞는 관절 각도를 풉니다. 엄지가 손끝에 가까워지면 그 간격을 맞추는 것을 우선해, 집는 동작이 그대로 유지됩니다.</p></div>
+    <div><h3 data-en="Limits">한계</h3><p id="result"></p><p data-en="Collisions are not checked, so parts can pass through each other. The solver works on geometry only and has not been tested on a physical hand.">충돌은 계산하지 않아 부품이 서로 겹칠 수 있습니다. 기하만 다루며, 실제 로봇 손에서 시험한 것은 아닙니다.</p></div>
+  </div>
+</div></section>
+<section class="band" id="collection"><div class="in">
+  <div class="bar"><h2 data-en="Collection">전체 컬렉션</h2><div><button id="s-name" aria-pressed="true" data-en="By name">이름순</button><button id="s-dof" aria-pressed="false" data-en="By DoF">자유도순</button></div></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+</main>
+<footer class="band"><div class="in">
+  <div><h2 data-en="Credits">출처</h2></div>
+  <div><p><span data-en="The hands and their models belong to the makers and research teams below. URDFs and meshes come from">각 손의 설계와 모델은 아래 제작사와 연구팀의 것입니다. URDF와 메시의 출처는</span> <a href="https://allhandsup.org/hands_urdf/">allhandsup.org</a><span data-en=". Meshes were simplified and colours muted for the web. The grip slider is a demonstration built from joint limits, not real control values.">입니다. 웹에서 빠르게 열리도록 메시를 단순화하고 색을 차분하게 조정했습니다. 쥐기 동작은 관절 한계값으로 만든 시연용이며 실제 제어 값이 아닙니다.</span></p>
+  <ul id="credits"></ul></div>
+</div></footer>
+<script src="data/index.js"></script><script src="data/profile.js"></script><script src="retarget.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const $ = id => document.getElementById(id), HANDS = window.HANDS, slug = h => h.id.replace(/[^a-z0-9]+/gi, '-');
+const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+const DEG = Math.PI / 180, HOME = { yaw: -28, pitch: 12, roll: 0 };
+const AXES = [['yaw', 'Yaw', '좌우 회전', 180, 'turn'], ['pitch', 'Pitch', '앞뒤 숙임', 90, 'tip'], ['roll', 'Roll', '옆 기울임', 180, 'tilt'], ['grip', '쥐기', '손가락 굽힘', 100, 'curl fingers']];
+let lang = /^ko/i.test(navigator.language) ? 'ko' : 'en';
+try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang') || lang; } catch {}
+const t = (ko, en) => lang === 'en' ? en : ko;
+const WORDS = { '뿌리': 'Base', '가운데': 'Middle', '끝': 'Tip', '마디': 'joint', '굽힘': 'bend', '벌림': 'Spread', '비틀기': 'Twist', '손목': 'Wrist', '손바닥': 'Palm', '앞뒤': 'bend', '좌우': 'side', '접기': 'fold' };
+const word = l => { const s = lang === 'en' ? l.split(' ').map(w => WORDS[w] || w).join(' ') : l; return s[0].toUpperCase() + s.slice(1); };
+const target = { ...HOME, grip: 0 }, now = { ...target };
+const FINGERS = [['엄지', 'Thumb'], ['검지', 'Index'], ['중지', 'Middle'], ['약지', 'Ring'], ['소지', 'Pinky'], ['손목', 'Wrist']], RAD = 180 / Math.PI;
+let tq = {}, nq = {}, saved = null, tab = 'pose', finger = 1, hotJoint = '';
+let hand = HANDS.find(h => h.id === 'wuji_wujihandv2') || HANDS[0], shown = null, active = '';
+
+/* ---------- controls ---------- */
+$('sliders').innerHTML = AXES.map(([k, n, d, m, en]) => '<div class="row"><label for="r-' + k + '">' + (k === 'grip' ? '<span data-en="Grip">쥐기</span>' : n) + '<small data-en="' + en + '">' + d + '</small></label><div class="num"><input type="number" inputmode="numeric" id="n-' + k + '" aria-label="' + n + ' 값" min="' + (k === 'grip' ? 0 : -m) + '" max="' + m + '"><span>' + (k === 'grip' ? '%' : '°') + '</span></div><input type="range" id="r-' + k + '" min="' + (k === 'grip' ? 0 : -m) + '" max="' + m + '" step="1"></div>').join('');
+const wrap = (k, v) => k === 'yaw' || k === 'roll' ? ((v + 180) % 360 + 360) % 360 - 180 : Math.min(k === 'grip' ? 100 : 90, Math.max(k === 'grip' ? 0 : -90, v));
+function set(vals, from) {
+  for (const k in vals) target[k] = vals[k];
+  if ('grip' in vals && shown) { for (const n of shown.nodes) if (n.j && n.grip !== n.rest) tq[n.j] = n.rest + (n.grip - n.rest) * target.grip / 100; syncJoints(); }
+  for (const [k] of AXES) {
+    const v = Math.round(target[k]);
+    if (from !== 'r-' + k) $('r-' + k).value = v;
+    if (from !== 'n-' + k) $('n-' + k).value = v;
+    paint($('r-' + k), v);
+  }
+  wake();
+}
+for (const [k] of AXES) {
+  $('r-' + k).addEventListener('input', e => { active = k; set({ [k]: +e.target.value }, 'r-' + k); });
+  $('r-' + k).addEventListener('pointerdown', () => { active = k; wake(); });
+  addEventListener('pointerup', () => { if (active === k) { active = ''; wake(); } });
+  $('r-' + k).addEventListener('change', () => { active = ''; wake(); });
+  $('r-' + k).addEventListener('dblclick', () => set({ [k]: 0 }));
+  $('n-' + k).addEventListener('input', e => { const v = e.target.valueAsNumber; if (!isNaN(v)) set({ [k]: Math.min(+e.target.max, Math.max(+e.target.min, v)) }, 'n-' + k); });
+  $('n-' + k).addEventListener('blur', () => set({}));
+}
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const [yaw, pitch, roll] = b.dataset.v.split(',').map(Number); set({ yaw, pitch, roll }); });
+
+/* ---------- joints ---------- */
+const own = () => shown ? shown.nodes.filter(n => n.f === finger) : [];
+function paint(el, v) {
+  const at = x => 'calc(9px + (100% - 18px) * ' + (x - el.min) / (el.max - el.min) + ')', z = Math.min(+el.max, Math.max(+el.min, 0));
+  el.style.setProperty('--a', at(Math.min(z, v))); el.style.setProperty('--b', at(Math.max(z, v)));
+}
+function syncJoints(from) {
+  own().forEach((n, i) => {
+    const d = tq[n.j] * RAD, r = $('j' + i), m = $('m' + i); if (!r) return;
+    if (from !== r) r.value = Math.round(d); if (from !== m) m.value = Math.round(d) || 0; paint(r, d);
+  });
+}
+function joints() {
+  const has = shown ? [...new Set(shown.nodes.filter(n => n.l).map(n => n.f))].sort() : [];
+  if (has.length && !has.includes(finger)) finger = has.includes(1) ? 1 : has[0];
+  $('box').style.setProperty('--n', Math.max(4, ...has.map(f => shown.nodes.filter(n => n.f === f).length + .6)));
+  const palm = shown?.nodes.some(n => n.f === 5 && n.l.startsWith('손바닥'));
+  $('fingers').innerHTML = has.map(f => '<button data-f="' + f + '" aria-pressed="' + (f === finger) + '">' + (f === 5 && palm ? t('손바닥', 'Palm') : t(...FINGERS[f])) + '</button>').join('');
+  $('jrows').innerHTML = own().map((n, i) => {
+    const lo = Math.ceil(n.lo * RAD), hi = Math.floor(n.hi * RAD), lim = ' min="' + lo + '" max="' + hi + '"';
+    return '<div class="row" title="' + esc(n.j) + '"><label for="j' + i + '">' + word(n.l) + '<small>' + lo + '~' + hi + '°</small></label><div class="num"><input type="number" id="m' + i + '" aria-label="' + word(n.l) + t(' 각도', ' angle') + '"' + lim + '><span>°</span></div><input type="range" step="1" id="j' + i + '"' + lim + '></div>';
+  }).join('');
+  syncJoints(); wake();
+}
+function setTab(name) {
+  tab = name; for (const k of ['pose', 'joint', 'follow']) { $('t-' + k).setAttribute('aria-pressed', k === name); $('p-' + k).hidden = k !== name; }
+  $('sliders').hidden = name !== 'pose'; $('joints').hidden = name !== 'joint'; $('follow').hidden = name !== 'follow'; if (name !== 'follow') halt(); wake();
+}
+$('t-pose').onclick = () => setTab('pose'); $('t-joint').onclick = () => { setTab('joint'); syncJoints(); }; $('t-follow').onclick = () => { if (tab !== 'follow') { setTab('follow'); play(); } };
+$('fingers').onclick = e => { const b = e.target.closest('button'); if (b) { finger = +b.dataset.f; joints(); $('fingers').querySelector('[data-f="' + finger + '"]').focus({ preventScroll: true }); } };
+$('jrows').addEventListener('input', e => {
+  const n = own()[+e.target.id.slice(1)], v = e.target.valueAsNumber; if (!n || isNaN(v)) return;
+  tq[n.j] = Math.min(n.hi, Math.max(n.lo, v / RAD)); syncJoints(e.target); wake();
+});
+$('jrows').addEventListener('pointerdown', e => { if (e.target.type === 'range') { hotJoint = own()[+e.target.id.slice(1)].j; wake(); } });
+$('jrows').addEventListener('focusout', () => syncJoints());
+for (const x of ['pointerup', 'pointercancel']) addEventListener(x, () => { if (hotJoint) { hotJoint = ''; wake(); } });
+$('open1').onclick = () => { own().forEach(n => tq[n.j] = n.rest); syncJoints(); wake(); };
+$('open').onclick = () => { shown?.nodes.forEach(n => { if (n.j && !n.mimic) tq[n.j] = n.rest; }); set({ grip: 0 }); };
+let copyTimer;
+$('copy').onclick = async () => {
+  const { yaw, pitch, roll } = target;
+  const text = JSON.stringify({ hand: hand.id, ...(flip < 0 && { mirrored: true }), yaw_deg: Math.round(yaw), pitch_deg: Math.round(pitch), roll_deg: Math.round(roll), quat_xyzw: quat(target).toArray().map(v => +v.toFixed(5)), joints_rad: Object.fromEntries((shown?.nodes || []).filter(n => n.l).map(n => [n.j, +tq[n.j].toFixed(4)])) });
+  try { await navigator.clipboard.writeText(text); $('copy').textContent = t('복사됨', 'Copied'); } catch { $('copy').textContent = t('복사 실패', 'Failed'); }
+  clearTimeout(copyTimer); copyTimer = setTimeout(() => $('copy').textContent = t('자세 복사', 'Copy pose'), 1500);
+};
+
+/* ---------- follow: camera or scripted hand -> retarget.js -> joints ---------- */
+let mode = '', job = 0, loop = 0, t0 = 0, turning = true, moving = true, video = null, seen = -1, soft = null, lost = 0, fails = 0, finder = null, flip = 1;
+const cam = $('cam').getContext('2d');
+const say = (ko, en) => { $('fnote').dataset.ko = ko; $('fnote').dataset.en2 = en; $('fnote').textContent = t(ko, en); };
+function buttons() {
+  $('f-cam').textContent = mode === 'ask' ? t('취소', 'Cancel') : mode === 'cam' ? t('카메라 끄기', 'Stop camera') : t('카메라 켜기', 'Use my camera');
+  $('fnote').classList.toggle('ask', mode === 'ask');
+  $('f-demo').textContent = mode === 'demo' ? t('멈추기', 'Pause') : t('예시 동작 재생', 'Play example');
+  $('f-turn').textContent = turning ? t('방향 켬', 'Angle on') : t('방향 끔', 'Angle off'); $('f-turn').setAttribute('aria-pressed', turning);
+  $('f-move').textContent = moving ? t('위치 켬', 'Position on') : t('위치 끔', 'Position off'); $('f-move').setAttribute('aria-pressed', moving);
+}
+// Following can run pitch past 90; the sliders cannot. Same direction, written within their range.
+function upright() {
+  const wrap = v => ((v + 180) % 360 + 360) % 360 - 180;
+  for (const o of [target, now]) { o.pitch = wrap(o.pitch); if (Math.abs(o.pitch) > 90) { o.yaw += 180; o.pitch = wrap(180 - o.pitch); o.roll += 180; } o.yaw = wrap(o.yaw); o.roll = wrap(o.roll); }
+  set({});
+}
+// Hand position in the camera picture -> position on the stage, kept clear of the side panels.
+const spot = { x: 0, y: 0, s: 1 }, at = { ...spot };
+const centre = () => { Object.assign(spot, { x: 0, y: 0, s: 1 }); wake(); };
+function put({ x, y, size }) {
+  const w = $('stage').clientWidth, h = $('stage').clientHeight, half = Math.tan(13 * DEG) * camera.position.length(), px = half / (h / 2), lim = (v, m) => Math.min(m, Math.max(-m, v));
+  const s = Math.min(.95, Math.max(.4, .3 + 1.3 * size)), mx = Math.max(.2, (w / 2 - (w > 960 ? 320 : 0)) * px - (w > 960 ? .1 : .6) * s), my = Math.max(.2, half - .6 * s);
+  spot.s = s; spot.x = lim((x - .5) * 2.4 * mx, mx); spot.y = lim((.5 - y) * 2.4 * my, my);
+}
+function halt() {
+  centre(); flip = 1; job++; if (mode === 'cam') upright(); mode = ''; cancelAnimationFrame(loop); video?.srcObject?.getTracks().forEach(x => x.stop()); video = null; soft = null; seen = -1; buttons();
+}
+function play() {
+  halt(); mode = 'demo'; t0 = performance.now(); say('예시 동작입니다. 카메라를 켜면 내 손을 따라 합니다.', 'Example motion. Turn on the camera to use your own hand.'); buttons(); loop = requestAnimationFrame(follow);
+}
+async function webcam() {
+  halt(); const id = ++job;
+  if (!navigator.mediaDevices?.getUserMedia) { halt(); return say('이 브라우저에서는 카메라를 쓸 수 없습니다. Chrome에서 열어 주세요.', 'The camera is not available in this browser. Try Chrome.'); }
+  // Keep the example moving until the tracker is ready, so waiting never looks like a freeze.
+  mode = 'ask'; t0 = performance.now(); buttons(); loop = requestAnimationFrame(follow);
+  say('브라우저가 카메라 사용을 물으면 허용을 눌러 주세요. 그동안은 예시 동작이 나옵니다. 영상은 이 기기 안에서만 처리됩니다.', 'When the browser asks for the camera, choose Allow. The example plays until then. Video stays on this device.');
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } }); }
+  catch (e) { if (id !== job) return; halt(); return e.name === 'NotFoundError' ? say('연결된 카메라가 없습니다.', 'No camera found.') : say('카메라를 켤 수 없습니다. 브라우저의 카메라 권한을 확인해 주세요.', 'The camera could not start. Check its permission in the browser.'); }
+  if (id !== job) return stream.getTracks().forEach(x => x.stop());
+  const v = document.createElement('video'); v.muted = v.playsInline = true; v.srcObject = stream; video = v;
+  try {
+    await v.play(); say('손 인식 모델을 불러오는 중입니다.', 'Loading the hand tracker.');
+    finder ??= (async () => {
+      await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'data/hand_landmarker.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+      const at = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21', m = await import(at + '/vision_bundle.mjs'), files = await m.FilesetResolver.forVisionTasks(location.protocol === 'file:' ? at + '/wasm' : new URL('vendor/mediapipe', document.baseURI).href);
+      const make = delegate => m.HandLandmarker.createFromOptions(files, { baseOptions: { delegate, modelAssetBuffer: Uint8Array.from(atob(window.HAND_TRACKER), c => c.charCodeAt(0)) }, runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: .4, minHandPresenceConfidence: .35, minTrackingConfidence: .35 });
+      // Safari spends 10 s or more compiling the GPU version and freezes the page, so it uses the CPU.
+      const safari = !/chrome|firefox/i.test(navigator.userAgent), f = await (safari ? make('CPU') : make('GPU').catch(() => make('CPU')));
+      // The first run is slow, so do it here, before saying that tracking has started.
+      const blank = document.createElement('canvas'); blank.width = 640; blank.height = 480; blank.getContext('2d').fillRect(0, 0, 640, 480); f.detectForVideo(blank, performance.now()); return f;
+    })();
+    await finder; finder.ready = await finder;
+  } catch (e) { console.error(e); finder = null; if (id !== job) return; halt(); return say('손 인식 모델을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.', 'The hand tracker did not load. Check your connection and try again.'); }
+  if (id !== job) return; cancelAnimationFrame(loop); mode = 'cam'; buttons(); cam.clearRect(0, 0, 568, 426); seen = -1; soft = null; fails = 0; say('손 전체를 카메라에 보여 주세요.', 'Show your whole hand to the camera.'); lost = 12; loop = requestAnimationFrame(follow);
+  setTimeout(() => { if (id === job && mode === 'cam' && seen === -1) say('카메라 영상이 들어오지 않습니다. 다른 앱이 카메라를 쓰고 있는지 확인해 주세요.', 'No picture from the camera. Check whether another app is using it.'); }, 4000);
+}
+function sketch(p, ink) {
+  cam.lineWidth = 3; cam.lineCap = cam.lineJoin = 'round'; cam.strokeStyle = cam.fillStyle = ink; cam.beginPath();
+  for (const c of [...RETARGET.CHAIN.map(c => c[0] === 1 ? [0, ...c] : c), [0, 5, 9, 13, 17, 0]]) c.forEach((n, i) => i ? cam.lineTo(...p[n]) : cam.moveTo(...p[n]));
+  cam.stroke(); for (const q of p) { cam.beginPath(); cam.arc(...q, 5, 0, 7); cam.fill(); }
+}
+function follow(now2) {
+  if (!mode) return; loop = requestAnimationFrame(follow); let p = null;
+  if (mode !== 'cam') {
+    p = RETARGET.demo(Math.max(0, now2 - t0) / 1000); cam.clearRect(0, 0, 568, 426); sketch(p.map(v => [284 + v[0] * 1900, 385 - v[1] * 1900]), '#141414');
+  } else {
+    if (!video || video.currentTime === seen || !finder?.ready) return; seen = video.currentTime;
+    let r; try { r = finder.ready.detectForVideo(video, performance.now()); fails = 0; } catch (e) { if (++fails < 10) return; console.error(e); halt(); finder = null; return say('손 인식이 중단됐습니다. 카메라를 다시 켜 주세요.', 'Hand tracking stopped. Turn the camera on again.'); }
+    const w = r.worldLandmarks[0], s = Math.max(568 / video.videoWidth, 426 / video.videoHeight), W = video.videoWidth * s, H = video.videoHeight * s;
+    if (w) { if (!soft) { soft = RETARGET.tracker(); if (shown) shown.steady = null; } const side = r.handedness[0][0]; p = soft(r.landmarks[0], w, video.videoWidth / video.videoHeight, side.categoryName, side.score, performance.now()); }
+    // Always shown as in a mirror.
+    cam.save(); cam.translate(568, 0); cam.scale(-1, 1); cam.drawImage(video, (568 - W) / 2, (426 - H) / 2, W, H); 
+    if (w) sketch(r.landmarks[0].map(v => [(568 - W) / 2 + v.x * W, (426 - H) / 2 + v.y * H]), '#fff'); cam.restore();
+    if (!w) { if (++lost === 12) { say('손이 보이지 않습니다. 손 전체를 화면에 넣어 주세요.', 'No hand in view. Show your whole hand.'); } return; }
+    if (lost > 11) say('내 손을 따라 하는 중입니다. 영상은 이 기기 안에서만 처리됩니다.', 'Following your hand. Video stays on this device.'); lost = 0;
+  }
+  if (!shown) return; const h = mode === 'cam' ? p : RETARGET.features(p);
+  const q = shown.rig.solve(h); Object.assign(tq, mode === 'cam' ? (shown.steady ??= RETARGET.steady())(q, performance.now()) : q);
+  // The robots are right hands. In a mirror a right hand looks like a left one, so the model is mirrored too.
+  const e = h.pose || RETARGET.euler(h.R); flip = mode === 'cam' && p.right ? -1 : 1;
+  if (moving && h.place) put(h.place);
+  if (turning) set({ yaw: flip * e.yaw, pitch: e.pitch, roll: flip * e.roll }); else wake();
+}
+$('f-cam').onclick = () => { if (mode === 'ask') { halt(); say('카메라를 켜지 않았습니다.', 'Camera not started.'); } else if (mode === 'cam') { halt(); say('카메라를 껐습니다.', 'Camera off.'); } else webcam(); };
+$('f-demo').onclick = () => { if (mode === 'demo') halt(); else play(); };
+$('f-turn').onclick = () => { turning = !turning; buttons(); };
+$('f-move').onclick = () => { moving = !moving; if (!moving) centre(); buttons(); };
+
+/* ---------- language, owner, write-up ---------- */
+function speak() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-en]').forEach(el => { el.dataset.ko ??= el.textContent; el.textContent = lang === 'en' ? el.dataset.en : el.dataset.ko; });
+  $('lang').textContent = t('English', '한국어'); $('lang').lang = t('en', 'ko'); $('copy').textContent = t('자세 복사', 'Copy pose'); if ($('fnote').dataset.ko) $('fnote').textContent = t($('fnote').dataset.ko, $('fnote').dataset.en2);
+  for (const [id, ko, en] of [['prev', '이전 손', 'Previous hand'], ['next', '다음 손', 'Next hand'], ['view', '선택한 로봇 손의 3D 모델. 드래그하면 회전합니다.', '3D model of the selected robot hand. Drag to turn it.']]) $(id).setAttribute('aria-label', t(ko, en));
+  const me = window.PROFILE || {}, name = t(me.name, me.nameEn) || me.name || me.nameEn, role = t(me.role, me.roleEn) || me.role || me.roleEn;
+  $('site').textContent = name || t('로봇 핸드 포트폴리오', 'Robot hands');
+  $('who').hidden = !role && !me.links?.length; $('who').innerHTML = esc(role || '') + (me.links || []).map(([n, u]) => '<a href="' + esc(u) + '">' + esc(n) + '</a>').join('');
+  $('figs').innerHTML = [['input', t('입력 손동작', 'Input')], ...['wuji_wujihandv2', 'sharpa_wave', 'cmu_leaphandv1', 'ethz_orcahandv2', 'brainco_revo2'].map(id => { const h = HANDS.find(h => h.id === id); return [slug(h), h.name]; })].map(([f, n]) => '<li><img loading="lazy" width="480" height="480" alt="" src="data/figs/' + f + '.webp">' + esc(n) + '</li>').join('');
+  $('result').textContent = t('예시 동작으로 재보면, 손가락 전체를 움직일 수 있는 19종 중 15종에서 엄지와 각 손끝의 간격이 4mm 이하로 맞습니다. 나머지 4종은 관절이 여섯 개뿐이라 약지나 소지에서 10~31mm가 남습니다.', 'On the example motion, 15 of the 19 hands with movable fingers bring the thumb within 4 mm of every fingertip. The other 4 have only six driven joints and stay 10 to 31 mm short at the ring finger or pinky.');
+  buttons(); gallery(); details();
+}
+$('lang').onclick = () => { lang = t('en', 'ko'); try { localStorage.setItem('lang', lang); } catch {} speak(); joints(); };
+
+/* ---------- gallery ---------- */
+function gallery() {
+  const byDof = $('s-dof').getAttribute('aria-pressed') === 'true';
+  const list = [...HANDS].sort((a, b) => (byDof ? b.dof - a.dof : 0) || a.name.localeCompare(b.name));
+  $('grid').innerHTML = list.map(h => '<a href="#' + slug(h) + '"' + (h === hand ? ' aria-current="true"' : '') + '><span><img loading="lazy" alt="" width="480" height="480" src="data/thumbs/' + slug(h) + '.webp"></span><b>' + esc(h.name) + '</b><small>' + t('자유도 ' + h.dof, h.dof + ' DoF') + '</small></a>').join('');
+}
+for (const k of ['s-name', 's-dof']) $(k).onclick = () => { $('s-name').setAttribute('aria-pressed', k === 's-name'); $('s-dof').setAttribute('aria-pressed', k === 's-dof'); gallery(); };
+$('grid').addEventListener('click', e => { if (e.target.closest('a')) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+$('credits').innerHTML = HANDS.map(h => '<li><b>' + esc(h.name) + '</b><br>' + esc(h.maker) + ', ' + esc(h.license) + '</li>').join('');
+const step = d => { const i = HANDS.indexOf(hand); location.hash = slug(HANDS[(i + d + HANDS.length) % HANDS.length]); };
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+
+/* ---------- 3D ---------- */
+const euler = new THREE.Euler(), quat = p => new THREE.Quaternion().setFromEuler(euler.set(p.pitch * DEG, p.yaw * DEG, -p.roll * DEG, 'YXZ'));
+let renderer, key, frame = 0, last = 0, fit = 1;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, .1, 50);
+const gYaw = new THREE.Group(), gPitch = new THREE.Group(), gRoll = new THREE.Group(), rings = {};
+scene.add(gYaw); gYaw.add(gPitch); gPitch.add(gRoll);
+function ring(k, r, group, orient, bead) {
+  const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), g = new THREE.Group();
+  const t = new THREE.Mesh(new THREE.TorusGeometry(r, .0032, 8, 200), mat); orient(t);
+  const b = new THREE.Mesh(new THREE.SphereGeometry(.02, 20, 14), mat); b.position.set(...bead).multiplyScalar(r);
+  g.add(t, b); group.add(g); rings[k] = mat;
+}
+ring('yaw', 1.04, gYaw, t => t.rotation.x = Math.PI / 2, [0, 0, 1]);
+ring('pitch', 1.2, gPitch, t => t.rotation.y = Math.PI / 2, [0, 0, 1]);
+ring('roll', 1.14, gRoll, () => {}, [0, 1, 0]);
+
+// Soft pool of shade under the hand.
+const pc = document.createElement('canvas'); pc.width = pc.height = 128;
+{ const x = pc.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.34)'); g.addColorStop(.45, 'rgba(0,0,0,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
+const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pc), transparent: true, depthWrite: false, toneMapped: false }));
+pool.rotation.x = -Math.PI / 2; pool.position.y = -1.2; scene.add(pool);
+
+try {
+  renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true });
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+  scene.environmentIntensity = .42;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  key = new THREE.DirectionalLight('#fffdf9', 2.5); key.position.set(-2.6, 4, 3.2); scene.add(key.target); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.normalBias = .012; key.shadow.bias = -.0006;
+  Object.assign(key.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2, near: 2, far: 9 }); scene.add(key);
+  const rim = new THREE.DirectionalLight('#f3f6ff', 1.1); rim.position.set(4, 1.5, -3); scene.add(rim);
+  const ro = new ResizeObserver(size); ro.observe($('stage'));
+} catch { $('msg').textContent = t('이 브라우저에서는 3D(WebGL)를 켤 수 없습니다.', 'This browser cannot show 3D (WebGL).'); }
+
+function size() {
+  const w = $('stage').clientWidth, h = $('stage').clientHeight; if (!w || !h) return;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+  camera.aspect = w / h; frameCam(1.36); draw();
+}
+function frameCam(r) {
+  const half = Math.tan(13 * DEG), d = r / Math.sin(Math.atan(half * Math.min(1, camera.aspect)));
+  camera.position.set(0, d * .16, d * .987); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
+}
+
+// One studio finish for all: keep each part's lightness, mute the CAD colours.
+const finish = c => { const l = c[0] * .3 + c[1] * .59 + c[2] * .11; return c.map(v => .1 + .76 * (l + (v - l) * .05)); };
+function build(data) {
+  const raw = Uint8Array.from(atob(data.bin), c => c.charCodeAt(0)).buffer;
+  const geo = data.meshes.map(m => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Uint16Array(raw, m.p, m.n * 3), 3, true));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(raw, m.nr, m.n * 3), 3, true));
+    g.setIndex(new THREE.BufferAttribute(m.w === 4 ? new Uint32Array(raw, m.i, m.k) : new Uint16Array(raw, m.i, m.k), 1));
+    return g;
+  });
+  const mats = {}, material = c => mats[c] ??= new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(...finish(c || [.82, .82, .8]), THREE.SRGBColorSpace), roughness: .55, metalness: .08, side: THREE.DoubleSide });
+  const objs = [], model = new THREE.Group();
+  for (const n of data.nodes) {
+    const o = new THREE.Group(); objs.push(o); (n.p < 0 ? model : objs[n.p]).add(o);
+    if (n.xyz) { o.position.set(...n.xyz); o.quaternion.setFromEuler(new THREE.Euler(...n.rpy, 'ZYX')); }
+    if (n.j) o.userData = { p: o.position.clone(), q: o.quaternion.clone(), a: new THREE.Vector3(...n.a).normalize() };
+    for (const v of n.v) {
+      const m = data.meshes[v.m], h = new THREE.Group(), mesh = new THREE.Mesh(geo[v.m], material(v.c));
+      h.position.set(...v.xyz); h.quaternion.setFromEuler(new THREE.Euler(...v.rpy, 'ZYX')); h.scale.set(...v.s);
+      mesh.position.set(...m.lo); mesh.scale.setScalar(m.size); mesh.castShadow = mesh.receiveShadow = true; h.add(mesh); o.add(h);
+    }
+  }
+  const byName = Object.fromEntries(data.nodes.filter(n => n.j).map(n => [n.j, n])), q = new THREE.Quaternion();
+  const apply = (qs, hot, finger) => {
+    const val = n => n.mimic ? n.mimic[1] * val(byName[n.mimic[0]]) + n.mimic[2] : qs[n.j];
+    data.nodes.forEach((n, i) => {
+      if (!n.j) return; const o = objs[i], u = o.userData, v = val(n);
+      if (n.t === 'p') o.position.copy(u.a).multiplyScalar(v).applyQuaternion(u.q).add(u.p);
+      else o.quaternion.copy(u.q).multiply(q.setFromAxisAngle(u.a, v));
+      if (u.mark) { u.mark.visible = n.f === finger; u.mark.material.opacity = n.j === hot ? 1 : hot ? .15 : .4; }
+    });
+  };
+  // Upright, centred, unit radius.
+  const rest = Object.fromEntries(data.nodes.filter(n => n.j && !n.mimic).map(n => [n.j, n.rest]));
+  apply(rest);
+  const holder = new THREE.Group(); model.quaternion.set(...data.canon); holder.add(model); holder.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(holder, true), c = box.getCenter(new THREE.Vector3()), p = new THREE.Vector3(); let r2 = 0;
+  holder.traverse(m => { if (!m.isMesh) return; const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i += 3) r2 = Math.max(r2, p.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).distanceToSquared(c)); });
+  const R = Math.sqrt(r2); model.position.copy(c).negate(); holder.scale.setScalar(1 / R);
+  // A small ring around each adjustable joint, square to its axis.
+  data.nodes.forEach((n, i) => {
+    if (!n.l) return;
+    const t = new THREE.Mesh(markGeo, new THREE.MeshBasicMaterial({ color: '#141414', transparent: true, depthTest: false, depthWrite: false }));
+    t.scale.setScalar(R); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), objs[i].userData.a); t.renderOrder = 5; t.visible = false; t.raycast = () => {};
+    objs[i].add(t); objs[i].userData.mark = t;
+  });
+  const pick = ray => { let o = ray.intersectObject(holder, true)[0]?.object; while (o) { const i = objs.indexOf(o); if (i >= 0 && data.nodes[i].l) return data.nodes[i].f; o = o.parent; } return -1; };
+  return { root: holder, rig: RETARGET.rig(data, raw), nodes: data.nodes, apply, rest, pick, free: () => { geo.forEach(g => g.dispose()); Object.values(mats).forEach(m => m.dispose()); } };
+}
+
+const markGeo = new THREE.TorusGeometry(.13, .0045, 8, 64);
+const loads = {};
+const load = h => loads[h.id] ??= new Promise((ok, no) => {
+  const s = document.createElement('script'); s.src = 'data/' + encodeURIComponent(h.id) + '.js';
+  s.onload = () => ok(window.HAND_DATA[h.id]); s.onerror = () => { delete loads[h.id]; s.remove(); no(); }; document.head.append(s);
+});
+function details() {
+  const h = hand; $('name').textContent = h.name; $('maker').textContent = h.maker; $('count').textContent = (HANDS.indexOf(h) + 1) + ' / ' + HANDS.length; document.title = h.name + ' | ' + $('site').textContent;
+  $('spec').innerHTML = [[t('자유도', 'Degrees of freedom'), h.dof], [t('움직이는 관절', 'Moving joints'), h.joints], [t('라이선스', 'Licence'), h.license.replace(/ Licen[sc]e.*$/, '').replace('Permissive Software', 'PSL v2')]].map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + esc(b) + '</dd></div>').join('');
+}
+async function show(h) {
+  hand = h;
+  details();
+  $('r-grip').disabled = $('n-grip').disabled = !h.grip; $('gripnote').hidden = h.grip;
+  if (!h.grip) set({ grip: 0 });
+  $('grid').querySelectorAll('a').forEach(a => a.hash === '#' + slug(h) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  if (!renderer) return;
+  $('stage').classList.add('busy'); $('msg').textContent = t('모델을 불러오는 중', 'Loading model');
+  try {
+    const data = await load(h); if (hand !== h) return;
+    if (shown) { gRoll.remove(shown.root); shown.free(); }
+    shown = build(data); gRoll.add(shown.root); tq = { ...shown.rest }; set({ grip: target.grip });
+    if (saved?.id === h.id) for (const n of shown.nodes) if (n.l && Number.isFinite(saved.q?.[n.j])) tq[n.j] = Math.min(n.hi, Math.max(n.lo, saved.q[n.j]));
+    saved = null; nq = { ...tq }; joints(); $('msg').textContent = ''; draw();
+    const i = HANDS.indexOf(h); load(HANDS[(i + 1) % HANDS.length]).catch(() => {});
+  } catch (e) { if (hand === h) { console.error(e); $('msg').textContent = t('모델을 불러오지 못했습니다. 다른 손을 골라 주세요.', 'This model did not load. Please pick another hand.'); } }
+  if (hand === h) $('stage').classList.remove('busy');
+}
+
+function draw() {
+  if (!renderer) return;
+  gYaw.position.set(at.x, at.y, 0); gYaw.scale.setScalar(at.s); pool.position.x = at.x; pool.scale.setScalar(at.s); pool.material.opacity = Math.min(1, Math.max(.3, 1 - .45 * (at.y + 1 - at.s)));
+  if (key) { key.target.position.set(at.x, at.y, 0); key.position.set(at.x - 2.6, at.y + 4, 3.2); } // the shadow box travels with the hand
+  gYaw.rotation.y = now.yaw * DEG; gPitch.rotation.x = now.pitch * DEG; gRoll.rotation.z = -now.roll * DEG; gRoll.scale.x = flip;
+  for (const k in rings) { rings[k].color.set('#141414'); rings[k].opacity = active === k ? 1 : active || tab !== 'pose' ? .08 : .2; }
+  shown?.apply(nq, hotJoint, tab === 'joint' ? finger : -1); renderer.render(scene, camera);
+}
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+function tick(t) {
+  const k = calm.matches ? 1 : 1 - Math.exp(-Math.min(50, t - last) / (mode === 'cam' ? 28 : 45)); last = t; let more = false;
+  for (const a in now) {
+    let d = target[a] - now[a]; if (a === 'yaw' || a === 'roll') d = ((d + 180) % 360 + 360) % 360 - 180;
+    if (Math.abs(d) > .05) { now[a] += d * k; more = true; } else now[a] = target[a];
+  }
+  for (const a in at) { const d = spot[a] - at[a]; if (Math.abs(d) > .001) { at[a] += d * k; more = true; } else at[a] = spot[a]; }
+  for (const j in tq) { const d = tq[j] - nq[j]; if (Math.abs(d) > .001) { nq[j] += d * k; more = true; } else nq[j] = tq[j]; }
+  draw(); frame = more ? requestAnimationFrame(tick) : 0;
+}
+function wake() { if (!frame && renderer) { last = performance.now() - 16; frame = requestAnimationFrame(tick); } }
+
+let drag = null; const view = $('view');
+view.addEventListener('pointerdown', e => { if (drag || e.button) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; view.setPointerCapture(e.pointerId); });
+view.addEventListener('pointermove', e => {
+  if (drag?.id !== e.pointerId) return;
+  set({ yaw: wrap('yaw', target.yaw + (e.clientX - drag.x) * .45), pitch: wrap('pitch', target.pitch + (e.clientY - drag.y) * .45) });
+  drag.x = e.clientX; drag.y = e.clientY;
+});
+view.addEventListener('pointercancel', () => drag = null);
+view.addEventListener('pointerup', e => {
+  if (drag?.id !== e.pointerId) return; const tap = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5; drag = null;
+  if (!tap || !shown || tab === 'follow') return;
+  const r = view.getBoundingClientRect(), ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2((e.clientX - r.x) / r.width * 2 - 1, 1 - (e.clientY - r.y) / r.height * 2), camera);
+  const f = shown.pick(ray); if (f >= 0) { finger = f; setTab('joint'); joints(); }
+});
+
+/* ---------- start ---------- */
+const route = () => HANDS.find(h => '#' + slug(h) === location.hash);
+addEventListener('hashchange', () => { const h = route(); if (h && h !== hand) show(h); });
+function start(s) {
+  const p = {}; for (const [k] of AXES) if (Number.isFinite(s?.[k])) p[k] = wrap(k, s[k]);
+  hand = route() || HANDS.find(h => h.id === s?.id) || hand;
+  if (s?.q) saved = { id: s.id, q: s.q }; if (Number.isInteger(s?.finger)) finger = s.finger; setTab(['joint', 'follow'].includes(s?.tab) ? s.tab : 'pose'); if (tab === 'follow') play();
+  speak(); set(p); Object.assign(now, target); show(hand);
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ id: hand.id, ...target, q: tq, tab, finger }));
+hot?.ready ? hot.ready(start) : start(hot?.data);
+
+// Used by build/thumbs.mjs
+window.shoot = async (id, pose, px, showRings, at) => {
+  await show(HANDS.find(h => h.id === id)); tab = 'pose'; set(pose);
+  if (at != null) { const h = RETARGET.features(RETARGET.demo(at)); for (let i = 0; i < 20; i++) Object.assign(tq, shown.rig.solve(h)); } Object.assign(now, target); nq = { ...tq };
+  for (const k in rings) rings[k].visible = !!showRings; pool.visible = !!showRings;
+  renderer.setPixelRatio(1); renderer.setSize(px, px, false); camera.aspect = 1; frameCam(showRings ? 1.36 : 1.02); draw();
+  return $('view').toDataURL('image/webp', .86);
+};
+</script>
+</body>
+</html>

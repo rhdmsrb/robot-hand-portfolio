@@ -1,0 +1,22 @@
+window.HANDS=[
+{"id":"agibot_omnihandpro","name":"Agibot Omnihand Pro","maker":"AgibotTech","license":"Mulan Permissive Software License v2","dof":12,"joints":19,"meshes":15,"tris":278463,"urdf":"agibot_omnihandpro/assets/urdf_mesh_col/omnihand_pro_right.urdf","grip":true},
+{"id":"wonik_allegrov5plus","name":"Wonik Allegro V5 Plus","maker":"Wonik Robotics","license":"BSD-2-Clause License","dof":16,"joints":16,"meshes":11,"tris":480078,"urdf":"wonik_allegrov5plus/urdf/allegro_hand_description_right_A.urdf","grip":true},
+{"id":"brainco_revo2","name":"Brainco Revo2","maker":"BrainCo","license":"Apache License 2.0","dof":6,"joints":11,"meshes":18,"tris":144975,"urdf":"brainco_revo2/urdf/revo2_right_hand.urdf","grip":true},
+{"id":"inspire_rh56f1","name":"Inspire RH56F1","maker":"Inspire Robots","license":"MIT License","dof":6,"joints":12,"meshes":27,"tris":447610,"urdf":"inspire_rh56f1/urdf/RH56F1_R.urdf","grip":true},
+{"id":"cmu_leaphandv1","name":"CMU LEAP Hand V1","maker":"Ananye Agarwal et al.","license":"MIT License","dof":16,"joints":16,"meshes":8,"tris":454234,"urdf":"cmu_leaphandv1/urdf/robot.urdf","grip":true},
+{"id":"linkerbot_l20","name":"Linkerbot L20","maker":"Linker Bot","license":"Apache License 2.0","dof":16,"joints":21,"meshes":22,"tris":330764,"urdf":"linkerbot_l20/urdf/linkerhand_l20_right.urdf","grip":true},
+{"id":"oymotion_rohand","name":"OYMotion ROHand","maker":"OYMotion","license":"MIT License","dof":6,"joints":25,"meshes":26,"tris":221729,"urdf":"oymotion_rohand/urdf/rohand_right.urdf","grip":false},
+{"id":"ethz_orcahandv1","name":"ETH Zurich Orcahand V1","maker":"ORCA Hand authors (ETH SRL)","license":"MIT License","dof":17,"joints":17,"meshes":31,"tris":81998,"urdf":"ethz_orcahandv1/urdf/orcahand_right.urdf","grip":true},
+{"id":"psyonic_abilityhand","name":"Psyonic Ability Hand","maker":"Psyonic","license":"MIT License","dof":6,"joints":10,"meshes":6,"tris":60368,"urdf":"psyonic_abilityhand/urdf/ability_hand_right_small.urdf","grip":true},
+{"id":"robotis_hx5d20","name":"Robotis HX5-D20","maker":"ROBOTIS","license":"Apache License 2.0","dof":20,"joints":20,"meshes":9,"tris":236000,"urdf":"robotis_hx5d20/urdf/hx5_d20_rev2/hx5_d20_right.urdf","grip":true},
+{"id":"sharpa_wave","name":"Sharpa Wave","maker":"Sharpa Robotics","license":"Apache License 2.0","dof":22,"joints":22,"meshes":13,"tris":212502,"urdf":"sharpa_wave/urdf/right_sharpa_wave.urdf","grip":true},
+{"id":"wuji_wujihandv1.1","name":"Wuji Hand V1.1","maker":"Wuji Technology","license":"MIT License","dof":20,"joints":20,"meshes":26,"tris":52458,"urdf":"wuji_wujihandv1.1/urdf/right.urdf","grip":true},
+{"id":"robotera_xhand1","name":"Robotera XHAND 1","maker":"Beijing Xingdongjiyuan Co. Ltd. (Robotera)","license":"Apache License 2.0","dof":12,"joints":12,"meshes":30,"tris":168546,"urdf":"robotera_xhand1/XHAND1_URDF_ver 1.3/xhand1_right/urdf/xhand_right.urdf","grip":true},
+{"id":"wuji_wujihandv2","name":"Wuji Hand V2","maker":"Wuji Technology","license":"MIT License","dof":20,"joints":20,"meshes":22,"tris":127268,"urdf":"wuji_wujihandv2/urdf/right.urdf","grip":true},
+{"id":"robotera_xhand1pro","name":"Robotera XHAND 1 Pro","maker":"Beijing Xingdongjiyuan Co. Ltd. (Robotera)","license":"Apache License 2.0","dof":21,"joints":21,"meshes":75,"tris":224033,"urdf":"robotera_xhand1pro/urdf/xhand_right.urdf","grip":true},
+{"id":"xynova_flex2","name":"Xynova Flex 2","maker":"Hangzhou Xynova Technology Co., Ltd.","license":"Apache License 2.0","dof":19,"joints":23,"meshes":24,"tris":226677,"urdf":"xynova_flex2/urdf/xynova_flex2_right.urdf","grip":true},
+{"id":"xynova_prima1","name":"Xynova Prima 1","maker":"Hangzhou Xynova Technology Co., Ltd.","license":"Apache License 2.0","dof":22,"joints":22,"meshes":23,"tris":123828,"urdf":"xynova_prima1/urdf/prima1_right.urdf","grip":true},
+{"id":"ethz_orcahandv2","name":"ETH Zurich Orcahand V2","maker":"ORCA Hand authors (ETH SRL)","license":"MIT License","dof":17,"joints":17,"meshes":16,"tris":550016,"urdf":"ethz_orcahandv2/v2/models/urdf/orcahand_right.urdf","grip":true},
+{"id":"ruiyan_ryh2","name":"Ruiyan RY-H2","maker":"Ruiyan Robots","license":"MIT License","dof":6,"joints":16,"meshes":17,"tris":291829,"urdf":"ruiyan_ryh2/urdf/ry_h2_right.urdf","grip":true},
+{"id":"ruiyan_ryh5","name":"Ruiyan RY-H5","maker":"Ruiyan Robots","license":"MIT License","dof":6,"joints":20,"meshes":21,"tris":227109,"urdf":"ruiyan_ryh5/urdf/ry_h5_right.urdf","grip":true}
+];

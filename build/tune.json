@@ -1,0 +1,22 @@
+{
+  "oymotion_rohand": {
+    "up": [
+      -1,
+      0,
+      0
+    ],
+    "palm": [
+      0,
+      0,
+      -1
+    ]
+  },
+  "wuji_wujihandv2": {
+    "grip": {
+      "r_thumb_cmc_flex": 0.6,
+      "r_thumb_cmc_abd": 0.4,
+      "r_thumb_mcp": 0.6,
+      "r_thumb_ip": 0.7
+    }
+  }
+}
