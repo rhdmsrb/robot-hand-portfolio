@@ -165,9 +165,6 @@ const $ = id => document.getElementById(id), HANDS = window.HANDS, slug = h => h
 const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 const DEG = Math.PI / 180, HOME = { yaw: -28, pitch: 12, roll: 0 };
 const AXES = [['yaw', 'Yaw', 'turn', 180], ['pitch', 'Pitch', 'tip', 90], ['roll', 'Roll', 'tilt', 180], ['grip', 'Grip', 'curl fingers', 100]];
-const WORDS = { '뿌리': 'Base', '가운데': 'Middle', '끝': 'Tip', '마디': 'joint', '굽힘': 'bend', '벌림': 'Spread', '비틀기': 'Twist', '손목': 'Wrist', '손바닥': 'Palm', '앞뒤': 'bend', '좌우': 'side', '접기': 'fold' };
-// Joint labels are stored in Korean in the model files; retarget.js reads them too.
-const word = l => { const s = l.split(' ').map(w => WORDS[w] || w).join(' '); return s[0].toUpperCase() + s.slice(1); };
 const target = { ...HOME, grip: 0 }, now = { ...target };
 const FINGERS = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky', 'Wrist'], RAD = 180 / Math.PI;
 let tq = {}, nq = {}, saved = null, tab = 'pose', finger = 1, hotJoint = '';
@@ -214,11 +211,11 @@ function joints() {
   const has = shown ? [...new Set(shown.nodes.filter(n => n.l).map(n => n.f))].sort() : [];
   if (has.length && !has.includes(finger)) finger = has.includes(1) ? 1 : has[0];
   $('box').style.setProperty('--n', Math.max(4, ...has.map(f => shown.nodes.filter(n => n.f === f).length + .6)));
-  const palm = shown?.nodes.some(n => n.f === 5 && n.l.startsWith('손바닥'));
+  const palm = shown?.nodes.some(n => n.f === 5 && n.l.startsWith('Palm'));
   $('fingers').innerHTML = has.map(f => '<button data-f="' + f + '" aria-pressed="' + (f === finger) + '">' + (f === 5 && palm ? 'Palm' : FINGERS[f]) + '</button>').join('');
   $('jrows').innerHTML = own().map((n, i) => {
     const lo = Math.ceil(n.lo * RAD), hi = Math.floor(n.hi * RAD), lim = ' min="' + lo + '" max="' + hi + '"';
-    return '<div class="row" title="' + esc(n.j) + '"><label for="j' + i + '">' + word(n.l) + '<small>' + lo + ' to ' + hi + '°</small></label><div class="num"><input type="number" id="m' + i + '" aria-label="' + word(n.l) + ' angle' + '"' + lim + '><span>°</span></div><input type="range" step="1" id="j' + i + '"' + lim + '></div>';
+    return '<div class="row" title="' + esc(n.j) + '"><label for="j' + i + '">' + esc(n.l) + '<small>' + lo + ' to ' + hi + '°</small></label><div class="num"><input type="number" id="m' + i + '" aria-label="' + esc(n.l) + ' angle' + '"' + lim + '><span>°</span></div><input type="range" step="1" id="j' + i + '"' + lim + '></div>';
   }).join('');
   syncJoints(); wake();
 }

@@ -184,14 +184,14 @@ for (const line of fs.readFileSync(path.join(SRC, 'SOURCES.md'), 'utf8').split('
   const order = Object.keys(fingers).filter(k => k !== 'thumb').map(k => [k, x(k)]).sort((a, b) => b[1] - a[1]).map(a => a[0]);
   const tag = (i, f, l) => Object.assign(nodes[i], { f, l, lo: +nodes[i].lim[0].toFixed(5), hi: +nodes[i].lim[1].toFixed(5) });
   const axis = i => new THREE.Vector3(...nodes[i].a).normalize().transformDirection(W0[i]);
-  (fingers.thumb || []).forEach((i, k, t) => { const e = t.length - 1 - k; tag(i, 0, e === 0 && k ? '끝 마디' : t.length === 5 && k > 1 ? '가운데 ' + (k - 1) : e === 1 && k ? '가운데 마디' : t.length > 3 ? '뿌리 ' + (k + 1) : '뿌리'); });
+  (fingers.thumb || []).forEach((i, k, t) => { const e = t.length - 1 - k; tag(i, 0, e === 0 && k ? 'Tip joint' : t.length === 5 && k > 1 ? 'Middle ' + (k - 1) : e === 1 && k ? 'Middle joint' : t.length > 3 ? 'Base ' + (k + 1) : 'Base'); });
   order.forEach((key, o) => {
-    const other = i => /^LF5$|CMC/.test(nodes[i].j) ? '손바닥 굽힘' : Math.abs(axis(i).dot(palm)) > 0.7 ? '벌림' : Math.abs(axis(i).dot(up)) > 0.7 ? '비틀기' : '';
+    const other = i => /^LF5$|CMC/.test(nodes[i].j) ? 'Palm bend' : Math.abs(axis(i).dot(palm)) > 0.7 ? 'Spread' : Math.abs(axis(i).dot(up)) > 0.7 ? 'Twist' : '';
     const flex = fingers[key].filter(i => !other(i));
-    const names = { 1: ['굽힘'], 2: ['뿌리 굽힘', '끝 굽힘'], 3: ['뿌리 굽힘', '가운데 굽힘', '끝 굽힘'] }[flex.length] || [];
-    for (const i of fingers[key]) tag(i, o + 1, other(i) || (names[flex.indexOf(i)] ?? '굽힘 ' + (flex.indexOf(i) + 1)));
+    const names = { 1: ['Bend'], 2: ['Base bend', 'Tip bend'], 3: ['Base bend', 'Middle bend', 'Tip bend'] }[flex.length] || [];
+    for (const i of fingers[key]) tag(i, o + 1, other(i) || (names[flex.indexOf(i)] ?? 'Bend ' + (flex.indexOf(i) + 1)));
   });
-  for (const i of palmJ) tag(i, 5, /ltspalm/.test(nodes[i].j) ? '손바닥 접기' : Math.abs(axis(i).dot(palm)) < 0.7 ? '손목 앞뒤' : '손목 좌우');
+  for (const i of palmJ) tag(i, 5, /ltspalm/.test(nodes[i].j) ? 'Palm fold' : Math.abs(axis(i).dot(palm)) < 0.7 ? 'Wrist bend' : 'Wrist side');
   console.log('  ', ctl.map(i => nodes[i].f + ':' + nodes[i].l + '=' + nodes[i].j.slice(0, 26)).join(' | '));
 
   // Simplify, shade, quantise.

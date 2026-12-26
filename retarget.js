@@ -141,7 +141,7 @@
     const fingers = [];
     for (let f = 0; f < 5; f++) {
       const act = N.map((n, i) => i).filter(i => N[i].l && N[i].f === f); if (!act.length) continue;
-      const base = f && act.find(i => N[i].l.includes('굽힘') && !N[i].l.startsWith('손바닥')) || act[0], from = P[base];
+      const base = f && act.find(i => /bend/i.test(N[i].l) && !N[i].l.startsWith('Palm')) || act[0], from = P[base];
       // Fingertip: the far end of the meshes that hang off the first joint.
       const pts = []; let far = 0;
       N.forEach((n, i) => { if (under(i, base)) for (const v of n.v) {
@@ -170,7 +170,7 @@
     // Which way each finger joint curls: the sign that brings the fingertip towards the palm side.
     const curls = {};
     for (const g of fingers) if (g.f) {
-      const js = vars.map((n, i) => i).filter(i => vars[i].f === g.f && vars[i].l.includes('굽힘') && !vars[i].l.startsWith('손바닥'));
+      const js = vars.map((n, i) => i).filter(i => vars[i].f === g.f && /bend/i.test(vars[i].l) && !vars[i].l.startsWith('Palm'));
       js.forEach((i, k) => { fk(rest); const z = tipOf(g)[2]; fk({ ...rest, [vars[i].j]: rest[vars[i].j] + .05 }); curls[i] = { f: g.f, k, n: js.length, s: Math.sign(tipOf(g)[2] - z) || 1 }; });
     }
     // First guess from the human joint angles. It also settles poses that several joint sets could reach.
