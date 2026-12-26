@@ -199,7 +199,8 @@
         for (let c = 0; c < 3; c++) { out[k++] = REACH * w * (r[c] - t.reach[c]); for (let b = 0; b < d.length; b++) out[k++] = SHAPE * w * (d[b][c] - want[b][c]); }
         if (g.f) { const s = tips[0] ? 1.6 * h.pinch[g.f] / g.L : 0; for (let c = 0; c < 3; c++) out[k++] = s ? s * (tips[0][c] - tips[g.f][c]) : 0; }
       }
-      for (let i = 0; i < x.length; i++) { out[k++] = (curls[i] ? .06 : .03) * (x[i] - h.guess[i]); out[k++] = .06 * (x[i] - prev[i]); }
+      // Staying near the last pose matters most for the thumb: several poses reach the same point, and it would hop between them. A pinch loosens this, so the tips can still meet.
+      for (let i = 0; i < x.length; i++) { out[k++] = (curls[i] ? .06 : .03) * (x[i] - h.guess[i]); out[k++] = (vars[i].f ? .5 - .3 * most : 1 - .75 * most) * (x[i] - prev[i]); }
       return out;
     }
     const cost = r => { let s = 0; for (const v of r) s += v * v; return s; };
@@ -294,5 +295,5 @@
   function steady(still = .9, quick = 14, slack = .3) {
     const each = {}; return (o, ms) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, (each[k] ??= smoother(still, quick, slack))([[v, 0, 0]], ms)[0][0]]));
   }
-  root.RETARGET = { tracker, steady, camera, rig, follow, features, euler, demo, LOOP, HOLD, POSES: POSES.length, CHAIN };
+  root.RETARGET = { tracker, steady, camera, rig, follow, features, euler, demo, pose: shape, LOOP, HOLD, POSES: POSES.length, CHAIN };
 })(typeof window === 'undefined' ? globalThis : window);

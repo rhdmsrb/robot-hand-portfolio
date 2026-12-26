@@ -32,7 +32,7 @@ dt{color:var(--dim);flex:none}dd{text-align:right;font-weight:500}
 button:active{transform:scale(.96)}
 header nav{display:flex;gap:24px;align-items:center}header nav button{height:44px;border:0;background:none;padding:0;font-size:15px;cursor:pointer}
 #cam{position:static;width:100%;height:auto;aspect-ratio:4/3;background:#d3d3cf;border-radius:4px;touch-action:auto;cursor:default}
-.go{display:flex;gap:18px}.go button{height:44px;border:0;background:none;padding:0;font-size:15px;font-weight:600;cursor:pointer;transition:transform 140ms var(--out)}
+.go{display:flex;gap:18px;align-items:center;margin-top:4px}#f-cam{height:44px;padding:0 18px;background:var(--ink);color:#fff;border-radius:22px}.go button{height:44px;border:0;background:none;padding:0;font-size:15px;font-weight:600;cursor:pointer;transition:transform 140ms var(--out)}
 #follow .note{margin:8px 0 0;min-height:3.1em}
 .how .in>p{max-width:60ch;margin-top:16px;font-size:17px}
 .figs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:40px 0 12px;padding:0;list-style:none}
@@ -98,6 +98,7 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
   .hero{display:flex;flex-direction:column;padding:0 20px 20px}header{height:56px;order:-1}.panel,.about{align-self:stretch}.stage{height:43svh;margin:0 -20px;flex:none}
   .about{display:grid;grid-template-columns:1fr auto;align-items:end;margin-bottom:14px}.about h2{font-size:30px;grid-column:1}.about>p{grid-column:1;margin-top:4px}
   .step{grid-column:2;grid-row:1/3;margin:0 -12px 0 0}.about dl{display:none}
+  #follow:not([hidden]){display:flex;flex-direction:column}.go{order:-1;margin:4px 0 14px}.stage{height:40svh}#follow .note{min-height:0}
   .row{margin-bottom:4px}.box{min-height:calc(var(--n,4)*68px)}.band{padding-inline:20px}.grid{grid-template-columns:1fr 1fr;gap:24px 10px}footer .in{grid-template-columns:1fr}
 }
 @media(max-width:389px){header nav{gap:10px}}@media(max-width:374px){#who{display:none}}
@@ -118,7 +119,7 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
     <div class="step"><button id="prev" aria-label="Previous hand"><svg viewBox="0 0 20 20"><path d="M17 10H3m5-5-5 5 5 5"/></svg></button><span id="count"></span><button id="next" aria-label="Next hand"><svg viewBox="0 0 20 20"><path d="M3 10h14m-5-5 5 5-5 5"/></svg></button></div>
   </div>
   <div class="panel">
-    <div class="tabs"><button id="t-pose" aria-pressed="true">Pose</button><button id="t-joint" aria-pressed="false">Joints</button><button id="t-follow" aria-pressed="false">Mirror my hand</button></div>
+    <div class="tabs"><button id="t-follow" aria-pressed="true">Mirror my hand</button><button id="t-pose" aria-pressed="false">Pose</button><button id="t-joint" aria-pressed="false">Joints</button></div>
     <div class="box" id="box"><div id="sliders"></div><div id="joints" hidden><div class="fingers" id="fingers"></div><div id="jrows"></div></div><div id="follow" hidden><canvas id="cam" width="568" height="426" aria-hidden="true"></canvas><p class="note" id="fnote" role="status"></p><div class="go"><button id="f-cam"></button><button id="f-demo"></button></div></div></div>
     <p class="note" id="gripnote" hidden>This hand is driven by linkages, so only the thumb base can move.</p>
     <div class="presets"><span id="p-pose"><button data-v="0,0,0">Palm</button><button data-v="180,0,0">Back</button><button data-v="90,0,0">Side</button><button data-v="-28,12,0">Reset</button></span><span id="p-joint" hidden><button id="open1">Open finger</button><button id="open">Open all</button></span><span id="p-follow" hidden><button id="f-turn" aria-pressed="true"></button><button id="f-move" aria-pressed="true"></button></span><button id="copy"></button></div>
@@ -271,7 +272,7 @@ function halt() {
   centre(); flip = 1; job++; if (mode === 'cam') upright(); mode = ''; cancelAnimationFrame(loop); video?.srcObject?.getTracks().forEach(x => x.stop()); video = null; soft = null; seen = -1; buttons();
 }
 function play() {
-  halt(); mode = 'demo'; t0 = performance.now(); say('Example motion. Turn on the camera to use your own hand.'); buttons(); loop = requestAnimationFrame(follow);
+  halt(); mode = 'demo'; t0 = performance.now(); say('The robot is copying this example hand. Turn on your camera and it copies yours.'); buttons(); loop = requestAnimationFrame(follow);
 }
 async function webcam() {
   halt(); const id = ++job;
@@ -307,6 +308,7 @@ function sketch(p, ink) {
 }
 function follow(now2) {
   if (!mode) return; loop = requestAnimationFrame(follow); let p = null;
+  if (mode !== 'cam' && scrollY > $('stage').clientHeight) return; // out of sight: rest
   if (mode !== 'cam') {
     p = RETARGET.demo(Math.max(0, now2 - t0) / 1000); cam.clearRect(0, 0, 568, 426); sketch(p.map(v => [284 + v[0] * 1900, 385 - v[1] * 1900]), '#141414');
   } else {
@@ -531,7 +533,7 @@ addEventListener('hashchange', () => { const h = route(); if (h && h !== hand) s
 function start(s) {
   const p = {}; for (const [k] of AXES) if (Number.isFinite(s?.[k])) p[k] = wrap(k, s[k]);
   hand = route() || HANDS.find(h => h.id === s?.id) || hand;
-  if (s?.q) saved = { id: s.id, q: s.q }; if (Number.isInteger(s?.finger)) finger = s.finger; setTab(['joint', 'follow'].includes(s?.tab) ? s.tab : 'pose'); if (tab === 'follow') play();
+  if (s?.q) saved = { id: s.id, q: s.q }; if (Number.isInteger(s?.finger)) finger = s.finger; setTab(['pose', 'joint'].includes(s?.tab) ? s.tab : 'follow'); if (tab === 'follow') { play(); if (calm.matches) loop = requestAnimationFrame(() => halt()); }
   speak(); set(p); Object.assign(now, target); show(hand);
 }
 const hot = window.claude?.hot;
