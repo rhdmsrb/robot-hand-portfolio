@@ -159,7 +159,7 @@
       for (const i of line) { const d = len(sub(P[i], prev)); L += d; if (d > .004) last = i; prev = P[i]; }
       const end = len(sub(at, prev)); L += end;
       // Bones of this finger: joints far enough apart, then the tip.
-      const bones = [base]; for (const i of line) if (len(sub(P[i], P[bones[bones.length - 1]])) > .14 * L) bones.push(i);
+      const bones = [base]; for (const i of line) if ((!f || /bend/i.test(N[i].l || 'bend')) && len(sub(P[i], P[bones[bones.length - 1]])) > .14 * L) bones.push(i);
       if (bones.length > 1 && len(sub(at, P[bones[bones.length - 1]])) < .1 * L) bones.pop();
       fingers.push({ f, bones, base, top, tip, last, L, long: len(sub(at, P[last])) / L > .42 });
     }
@@ -183,10 +183,12 @@
       const n = g.bones.length; if (n === 3) return t.seg; if (n === 2) return [t.seg[0], t.last2]; if (n === 1) return [unit(t.reach)];
       return g.bones.map((_, i) => t.seg[Math.min(2, Math.floor((i + .5) / n * 3))]);
     };
+    // Bones start at bend joints only: a sideways joint further along (LEAP Hand) does not begin a new bone.
+    // Length is the straight distance to the tip, as joints off the centre line make the joint path longer.
     // On many hands the joints sit off the finger's centre line. So for fingers, a bone's direction is the
     // line of the whole finger when straight, carried along by that bone.
     { const q = { ...rest }; for (const n of vars) if (n.f && n.lo <= 0 && n.hi >= 0) q[n.j] = 0; fk(q);
-      for (const g of fingers) if (g.f) { const d = unit(sub(tipOf(g), P[g.base])); g.axis = g.bones.map(b => turn([-Q[b][0], -Q[b][1], -Q[b][2], Q[b][3]], d)); } }
+      for (const g of fingers) if (g.f) { const v = sub(tipOf(g), P[g.base]), d = unit(v); g.S = len(v); if (g.S > .8 * g.L) g.L = g.S; g.axis = g.bones.map(b => turn([-Q[b][0], -Q[b][1], -Q[b][2], Q[b][3]], d)); } }
     const dirs = (g, tip) => g.bones.map((b, i) => g.axis ? turn(Q[b], g.axis[i]) : unit(sub(i + 1 < g.bones.length ? P[g.bones[i + 1]] : tip, P[b])));
     function residual(x, h, prev, out) {
       const q = { ...rest }; vars.forEach((n, i) => q[n.j] = x[i]); fk(q);
@@ -260,7 +262,7 @@
       BONES[i + 1].forEach((b, k) => { t += a[k]; c.push(add(c[k], mul(unit([s, Math.cos(t), Math.sin(t)]), b))); });
       return c;
     });
-    const goal = Array.isArray(p.thumb) ? p.thumb : add(fingers[p.thumb - 1][3], [.004, -.004, .006]);
+    const at = v => Array.isArray(v) ? v : add(fingers[v - 1][3], [.004, -.004, .006]), goal = p.next ? add(at(p.thumb), mul(sub(at(p.next), at(p.thumb)), p.k)) : at(p.thumb);
     let c = [KNUCKLE[0]]; [[.7, .6, .35], [.5, .75, .4], [.3, .8, .45]].forEach((d, k) => c.push(add(c[k], mul(unit(d), BONES[0][k]))));
     for (let n = 0; n < 24; n++) { // FABRIK
       c[3] = goal; for (let k = 2; k >= 0; k--) c[k] = add(c[k + 1], mul(unit(sub(c[k], c[k + 1])), BONES[0][k]));
@@ -268,12 +270,11 @@
     }
     return pts.concat(c, ...fingers);
   }
-  const SHAPES = POSES.map(shape);
   function demo(sec) {
     const u = (sec / HOLD) % POSES.length, i = Math.floor(u), j = (i + 1) % POSES.length, s = clamp((u - i - .45) / .55, 0, 1), k = s * s * (3 - 2 * s);
-    const mix = (a, b) => a.map((v, c) => v + (b[c] - v) * k), p = SHAPES[i].map((v, n) => mix(v, SHAPES[j][n]));
-    // Blending points shortens bones a little mid-move, so restore each bone's length.
-    CHAIN.forEach((c, f) => { for (let n = 1; n < 4; n++) p[c[n]] = p[c[n]] && add(p[c[n - 1]], mul(unit(sub(mix(SHAPES[i][c[n]], SHAPES[j][c[n]]), mix(SHAPES[i][c[n - 1]], SHAPES[j][c[n - 1]]))), BONES[f][n - 1])); });
+    // Blend joint angles, not points: an open and a closed finger point opposite ways, so points would flip.
+    const mix = (a, b) => a.map((v, c) => v + (b[c] - v) * k), a = POSES[i], b = POSES[j];
+    const p = shape({ f: a.f.map((v, n) => mix(v, b.f[n])), thumb: a.thumb, next: b.thumb, k, wide: mix([a.wide || 1], [b.wide || 1])[0] });
     const [y, x, z] = mix(POSES[i].turn, POSES[j].turn).map(d => d * Math.PI / 180), q = qmul(qmul(spin([0, 1, 0], y), spin([1, 0, 0], x)), spin([0, 0, 1], -z));
     return p.map(v => turn(q, v));
   }
