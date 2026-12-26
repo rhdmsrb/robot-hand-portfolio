@@ -11,7 +11,7 @@ The URDFs and meshes were downloaded from https://allhandsup.org/hands_urdf/ on 
 | Agibot Omnihand Pro | AgibotTech | https://github.com/AgibotTech/agilink_omnihand_pro_description | Apache-2.0 (maker's package.xml); listed as Mulan PSL v2 by the download source | [Apache-2.0.txt](licenses/Apache-2.0.txt) |
 | Wonik Allegro V5 Plus | Wonik Robotics | https://github.com/Wonikrobotics-git/allegro_hand_ros2_v5 | BSD-2-Clause | [wonik_allegrov5plus.txt](licenses/wonik_allegrov5plus.txt) |
 | Brainco Revo2 | BrainCo | https://github.com/BrainCoTech/revo2_description | Apache-2.0 | [brainco_revo2.txt](licenses/brainco_revo2.txt) |
-| Inspire RH56F1 | Inspire Robots | no maker repository found | MIT, as stated by the download source only | not found |
+| Inspire RH56F1 | Inspire Robots | no maker repository found | MIT, as stated by the download source | [inspire_rh56f1.txt](licenses/inspire_rh56f1.txt) (standard text) |
 | CMU LEAP Hand V1 | Ananye Agarwal et al. | https://github.com/leap-hand/LEAP_Hand_Sim | MIT | [cmu_leaphandv1.txt](licenses/cmu_leaphandv1.txt) |
 | Linkerbot L20 | Linker Bot | https://github.com/linker-bot/linkerhand-urdf | Apache-2.0 | [linkerbot_l20.txt](licenses/linkerbot_l20.txt) |
 | OYMotion ROHand | OYMotion | https://github.com/oymotion/rohand_urdf_ros2 | MIT | [oymotion_rohand.txt](licenses/oymotion_rohand.txt) |
@@ -24,9 +24,9 @@ The URDFs and meshes were downloaded from https://allhandsup.org/hands_urdf/ on 
 | Robotera XHAND 1 Pro | Beijing Xingdongjiyuan (Robotera) | https://github.com/roboterax/xhand1pro | Apache-2.0 in the downloaded copy; the maker now ships it under MIT | [robotera_xhand1pro.txt](licenses/robotera_xhand1pro.txt), [robotera_current_MIT.txt](licenses/robotera_current_MIT.txt) |
 | Xynova Flex 2 | Hangzhou Xynova Technology | https://github.com/xynova-tech/Flex2/releases | Apache-2.0 (URDF package) | [Apache-2.0.txt](licenses/Apache-2.0.txt), [xynova_flex2.NOTICE.txt](licenses/xynova_flex2.NOTICE.txt) |
 | Xynova Prima 1 | Hangzhou Xynova Technology | https://github.com/xynova-tech/Prima1/releases | Apache-2.0 (URDF package) | [Apache-2.0.txt](licenses/Apache-2.0.txt), [xynova_prima1.NOTICE.txt](licenses/xynova_prima1.NOTICE.txt) |
-| Ruiyan RY-H2, RY-H5 | Ruiyan Robots | no maker repository found | MIT, as stated by the download source only | not found |
+| Ruiyan RY-H2, RY-H5 | Ruiyan Robots | no maker repository found | MIT, as stated by the download source | [ruiyan_ryh2.txt](licenses/ruiyan_ryh2.txt), [ruiyan_ryh5.txt](licenses/ruiyan_ryh5.txt) (standard text) |
 
-For Inspire RH56F1 and Ruiyan RY-H2 and RY-H5, no licence file from the maker was found. If you own any of this material and want it changed or removed, please open an issue.
+For Inspire RH56F1 and Ruiyan RY-H2 and RY-H5, no licence file from the maker was found, so the standard MIT text is included on the strength of the download source's statement. If you own any of this material and want it changed or removed, please open an issue.
 
 ## Hand tracking
 
