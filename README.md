@@ -33,15 +33,19 @@ npm run thumbs
 
 ## Grasp test
 
-Runs from the files in this repository, no original URDFs needed. The full test takes about 6 minutes on 10 cores.
+Compares the copied motion with closing by feel (class `Touch` in `grasp.py`). Runs from the files in this repository, no original URDFs needed. The full test takes about 30 minutes on 10 cores.
 
 ```sh
 cd build/physics
 python3 -m venv venv && venv/bin/pip install mujoco numpy
 node export.cjs in
-venv/bin/python grasp.py in out.json            # add --open for the control, or --friction / --force to vary
-node pack.cjs out.json
+venv/bin/python grasp.py in out-copied.json          # --open for the control, --friction / --force to vary
+venv/bin/python grasp.py in out-feel.json --touch    # takes settings too, such as --touch '{"delay":3,"feel":0.3}'
+venv/bin/python grasp.py in out-replays.json --replays out-copied.json out-feel.json
+node pack.cjs out-copied.json out-feel.json out-replays.json
 ```
+
+The controller was tuned on wuji_wujihandv2, ethz_orcahandv2, sharpa_wave, ruiyan_ryh2, wonik_allegrov5plus and brainco_revo2 (first 3 motions). The other 13 hands were run once, after the settings were fixed.
 
 ## Licenses
 

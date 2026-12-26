@@ -82,7 +82,7 @@ input:disabled{opacity:.35;cursor:not-allowed}
 .cmp{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.cmp th{font-weight:500;text-align:left}.cmp thead th{font-size:14px;font-weight:400;color:var(--dim);padding:4px 12px 8px 0;vertical-align:bottom}
 .cmp tbody tr{border-top:1px solid var(--line)}.cmp tbody th,.cmp tbody td{height:44px;padding:0 12px 0 0}.cmp tbody a{text-decoration:none;display:block;padding:10px 0}.cmp .n{width:72px}
 .cmp .err{width:34%;padding-right:32px}.cmp td.err div{display:inline-block;vertical-align:middle;width:calc(100% - 60px)}.cmp i{display:block;height:10px;min-width:2px;background:#6b6b68;border-radius:0 4px 4px 0}.cmp td b{display:inline-block;width:60px;text-align:right;font-weight:500}
-.cmp thead .mid{text-align:center;padding-inline:0}.cmp tbody .gap{width:76px;padding:2px 1px;text-align:center}.gap span{display:grid;place-items:center;height:40px;border-radius:4px;background:rgb(20 20 20/.05)}.gap.far span{background:#141414;color:#fff;font-weight:600}.gap.none span{background:none;color:var(--dim)}.how .in>.cmp+.note{margin:20px 0 0;max-width:86ch;font-size:14px}
+.cmp thead .mid{text-align:center;padding-inline:0}.cmp tbody .gap{width:76px;padding:2px 1px;text-align:center}.gap span{display:grid;place-items:center;height:40px;border-radius:4px;background:rgb(20 20 20/.05)}.gap.far span{background:#141414;color:#fff;font-weight:600}.gap.none span{background:none;color:var(--dim)}.how .in>.cmp+.note,.how .in>.cmp+.note+.note{margin:20px 0 0;max-width:86ch;font-size:14px}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--dim)}footer .in{display:grid;grid-template-columns:1fr 2fr;gap:28px 48px}
 footer .in h2{font-size:22px;letter-spacing:-.02em;color:var(--ink)}footer p{max-width:62ch}
 footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}footer li{break-inside:avoid;padding:6px 0}footer b{font-weight:500;color:var(--ink)}
@@ -104,7 +104,7 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
 @media(max-width:389px){header nav{gap:10px}}@media(max-width:374px){#who{display:none}}
 @media(max-width:440px){footer ul{columns:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.grip thead .n,.grip .n{width:120px}@media(max-width:640px){.grip thead .n,.grip .n{width:56px}}#grasp .fingers{justify-content:flex-start;gap:20px}#grasp .pull{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:14px 0 0;min-height:2.6em;line-height:1.3}#grasp dl{margin:12px 0 16px}#g-play:empty{display:none}
+.grip thead .n,.grip .n{width:120px}#grasp .fingers{justify-content:flex-start;gap:20px}#grasp .fingers[hidden]{display:none}.grip td.err div{position:relative;width:calc(100% - 104px)}.grip td.err u{position:absolute;top:-5px;width:2px;height:20px;background:#141414;box-shadow:0 0 0 2px var(--bg,#eeeeec)}.grip td.err b{width:104px}@media(max-width:640px){.grip thead .n,.grip .n{width:52px}.grip td.err b{width:auto;white-space:nowrap}}#grasp .pull{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:14px 0 0;min-height:2.6em;line-height:1.3}#grasp dl{margin:12px 0 16px}#g-play:empty{display:none}
 #fnote.ask{color:#141414;font-weight:600}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -121,7 +121,7 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
   </div>
   <div class="panel">
     <div class="tabs"><button id="t-follow" aria-pressed="true">Mirror me</button><button id="t-grasp" aria-pressed="false">Grasp</button><button id="t-pose" aria-pressed="false">Pose</button><button id="t-joint" aria-pressed="false">Joints</button></div>
-    <div class="box" id="box"><div id="sliders"></div><div id="joints" hidden><div class="fingers" id="fingers"></div><div id="jrows"></div></div><div id="follow" hidden><canvas id="cam" width="568" height="426" aria-hidden="true"></canvas><p class="note" id="fnote" role="status"></p><div class="go"><button id="f-cam"></button><button id="f-demo"></button></div></div><div id="grasp" hidden><div class="fingers" id="props"></div><p class="pull" id="gnow" role="status"></p><dl id="gspec"></dl><p class="note">Replay of a MuJoCo simulation. The hand closes with a copied human motion, then the object is pulled from six sides, harder each round.</p></div></div>
+    <div class="box" id="box"><div id="sliders"></div><div id="joints" hidden><div class="fingers" id="fingers"></div><div id="jrows"></div></div><div id="follow" hidden><canvas id="cam" width="568" height="426" aria-hidden="true"></canvas><p class="note" id="fnote" role="status"></p><div class="go"><button id="f-cam"></button><button id="f-demo"></button></div></div><div id="grasp" hidden><div class="fingers" id="modes"><button data-m="feel">By feel</button><button data-m="copied">As copied</button></div><div class="fingers" id="props"></div><p class="pull" id="gnow" role="status"></p><dl id="gspec"></dl><p class="note">MuJoCo simulation. Both start from the same position, where possible one that only feel holds. The object is pulled from six sides, harder each round.</p></div></div>
     <p class="note" id="gripnote" hidden>This hand is driven by linkages, so only the thumb base can move.</p>
     <div class="presets"><span id="p-pose"><button data-v="0,0,0">Palm</button><button data-v="180,0,0">Back</button><button data-v="90,0,0">Side</button><button data-v="-28,12,0">Reset</button></span><span id="p-joint" hidden><button id="open1">Open finger</button><button id="open">Open all</button></span><span id="p-grasp" hidden><button id="g-play"></button></span><span id="p-follow" hidden><button id="f-turn" aria-pressed="true"></button><button id="f-move" aria-pressed="true"></button></span><button id="copy"></button></div>
   </div>
@@ -151,12 +151,13 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
 <section class="band how" id="physics"><div class="in">
   <div class="bar"><h2>Does the copied grasp hold?</h2><div><button id="g-all" aria-pressed="true">By success</button><button id="g-err" aria-pressed="false">By copying error</button></div></div>
   <div class="cols three">
-    <div><h3>Copying well is not grasping well</h3><p>Fingertip error says almost nothing about grip: the rank correlation is only −0.13. Wuji Hand V2 copies to within 3.7% but holds 36% of the time. RY-H2 is off by 18.3%, has 6 DoF, and holds most often, 73%.</p></div>
-    <div><h3>The same motion does not suit every hand</h3><p>Each hand tried twelve versions of the human motion. Averaged over them, objects stayed in hand 51% of the time. Letting each hand use the version that suits it best raises this to 60%, scored on start positions not used for choosing.</p></div>
-    <div><h3>Checked against my own settings</h3><p>With the fingers kept open, nothing is held. Two halves of the motions rank the hands almost alike (0.93). Changing friction from 0.5 to 1.0 or fingertip force from 3 to 10 N keeps the ranking close (0.86 to 0.95).</p></div>
+    <div><h3>Copying well is not grasping well</h3><p>Fingertip error says almost nothing about grip: the rank correlation is only −0.13. Copied as it is, the motion of Wuji Hand V2 is within 3.7% but holds 36% of the time. RY-H2 is off by 18.3%, has 6 DoF, and holds 73%.</p></div>
+    <div><h3>Most losses happen before the grip</h3><p>A copied motion keeps going after the first touch and pushes 61% of the cans away. So I added a controller that works by feel: a finger stops where it touches, all tighten once two sides have contact, and the grip grows only when something slips.</p></div>
+    <div><h3>By feel, 51% becomes 61%</h3><p>I tuned it on six hands. The other thirteen gained nearly as much, 52% to 61%. After closing, the force on the objects is 36 to 46% lower. It does not help everywhere: the cube drops from 57% to 55%, and three hands gain nothing.</p></div>
   </div>
   <table class="cmp grip"><thead id="grip-head"></thead><tbody id="grip-body"></tbody></table>
-  <p class="note">Share of tries in which the object stays in hand while 1 g pulls from six sides in turn, simulated in MuJoCo. Up to 288 tries per object: 12 motions from 24 positions, fewer where the object did not fit. Every joint is limited to 5 N at the fingertip, so the test compares shape and control, not motors. Friction 0.8. Collision shapes are convex hulls, wrists are locked and no real hand was tested. Choose a hand to watch its replay.</p>
+  <p class="note">Share of tries in which the object stays in hand while 1 g pulls from six sides in turn, simulated in MuJoCo. The bar and the four objects show closing by feel, the mark on the bar shows the copied motion. Up to 288 tries per object: 12 motions from 24 positions, fewer where the object did not fit. Both use the same starts and the same limit of 5 N at the fingertip for every joint, so the test compares shape and control, not motors. With the fingers kept open, nothing is held.</p>
+  <p class="note">By feel, the hand knows its joint angles and where, how hard and with how much slip each link is touched, but not what or where the object is. The simulated sensors are ideal. In the tuning set (six hands, three motions), sensors that lag 30 ms and miss touches under 0.3 N cut the result from 61.5% to 52.7%, against 49.9% for copying. Friction 0.8, collision shapes are convex hulls, wrists are locked and no real hand was tested. Choose a hand to watch its replay.</p>
 </div></section>
 <section class="band" id="collection"><div class="in">
   <div class="bar"><h2>Collection</h2><div><button id="s-name" aria-pressed="true">By name</button><button id="s-dof" aria-pressed="false">By DoF</button></div></div>
@@ -348,30 +349,31 @@ $('f-move').onclick = () => { moving = !moving; if (!moving) centre(); buttons()
 
 /* ---------- grasp: replays of the MuJoCo test ---------- */
 const PROPS = { can: ['Can', '350 g'], ball: ['Ball', '58 g'], box: ['Box', '200 g'], cube: ['Cube', '30 g'] }, PULL = { '0,0,-1': 'into the palm', '0,0,1': 'away from the palm', '0,-1,0': 'towards the wrist', '0,1,0': 'towards the fingertips', '-1,0,0': 'towards the little finger', '1,0,0': 'towards the thumb' };
-let prop = 'can', gloop = 0, gt = 0, run = null;
+let prop = 'can', way = 'feel', gloop = 0, gt = 0, run = null;
 const percent = v => Math.round(v * 100) + '%';
 function drop() { cancelAnimationFrame(gloop); gloop = 0; if (run) { run = null; shown?.hold(null); if (shown) Object.assign(tq, shown.rest); } }
 async function grasp() {
   drop(); const h = hand, score = window.GRASP?.[h.id], name = prop;
-  $('props').innerHTML = Object.entries(PROPS).map(([k, [n]]) => '<button data-p="' + k + '" aria-pressed="' + (k === prop) + '">' + n + '</button>').join(''); $('g-play').textContent = '';
+  $('props').innerHTML = Object.entries(PROPS).map(([k, [n]]) => '<button data-p="' + k + '" aria-pressed="' + (k === prop) + '">' + n + '</button>').join(''); $('g-play').textContent = ''; for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === way); $('modes').hidden = $('props').hidden = !score;
   if (!score) { $('gspec').innerHTML = ''; $('gnow').textContent = 'Not tested: only the thumb of this hand can be driven.'; return; }
-  const s = score[name]; $('gspec').innerHTML = [['Held from', percent(s.held) + ' of ' + s.of + ' tries'], ['Strongest pull held', s.level ? s.level + ' g' : 'none']].map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('');
+  const s = score[name]; $('gspec').innerHTML = [['Held in ' + s.of + ' tries', percent(s[way]), ''], ['Force on the object', '', 'gforce']].map(([a, b, id]) => '<div><dt>' + a + '</dt><dd' + (id && ' id="' + id + '"') + '>' + b + '</dd></div>').join('');
   $('gnow').textContent = 'Loading replay';
   try {
     if (!window.GRASPS?.[h.id]) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'data/grasp/' + encodeURIComponent(h.id) + '.js'; e.onload = ok; e.onerror = () => { e.remove(); no(); }; document.head.append(e); });
     await load(h); while (hand === h && tab === 'grasp' && shown?.id !== h.id) await new Promise(r => setTimeout(r, 50));
   } catch { if (hand === h) $('gnow').textContent = 'The replay did not load.'; return; }
   if (hand !== h || tab !== 'grasp' || prop !== name) return;
-  run = window.GRASPS[h.id][name]; if (!run) { $('gnow').textContent = 'This hand never held the ' + PROPS[name][0].toLowerCase() + '.'; return; }
+  run = window.GRASPS[h.id][name]?.[way]; if (!run) { $('gnow').textContent = 'This hand never held the ' + PROPS[name][0].toLowerCase() + '.'; return; }
   set({ yaw: -38, pitch: 14, roll: 0 }); gt = performance.now(); if (calm.matches) { frameAt(45); $('g-play').textContent = 'Play'; } else roll();
 }
 function frameAt(i) {
   const f = run.q[i], n = run.j.length, g = run.g[i], level = Math.max(...g.map(Math.abs)); run.j.forEach((j, k) => { tq[j] = nq[j] = f[k] / 1e3; });
   shown.hold(prop, f.slice(n, n + 3).map(v => v / 1e4), f.slice(n + 3), g);
-  const text = !level ? 'Closing on the ' + PROPS[prop][0].toLowerCase() + ' (' + PROPS[prop][1] + ')' : level + ' g ' + PULL[g.map(v => Math.sign(v)).join()]; if ($('gnow').textContent !== text) $('gnow').textContent = text; wake();
+  $('gforce').textContent = run.f[i] + ' N'; const text = i > run.q.length - 14 && run.level < 8 ? (run.level ? 'Slips at ' + level + ' g' : 'Dropped') : !level ? 'Closing on the ' + PROPS[prop][0].toLowerCase() + ' (' + PROPS[prop][1] + ')' : level + ' g ' + PULL[g.map(v => Math.sign(v)).join()]; if ($('gnow').textContent !== text) $('gnow').textContent = text; wake();
 }
 function roll() { $('g-play').textContent = 'Pause'; gloop = requestAnimationFrame(function step(t) { gloop = requestAnimationFrame(step); if (run && scrollY < $('stage').clientHeight) frameAt(Math.floor(Math.max(0, t - gt) / 1000 * 30) % run.q.length); }); }
 $('props').onclick = e => { const b = e.target.closest('button'); if (b) { prop = b.dataset.p; grasp(); $('props').querySelector('[data-p="' + prop + '"]').focus({ preventScroll: true }); } };
+$('modes').onclick = e => { const b = e.target.closest('button'); if (b) { way = b.dataset.m; grasp(); } };
 $('g-play').onclick = () => { if (gloop) { cancelAnimationFrame(gloop); gloop = 0; $('g-play').textContent = 'Play'; } else if (run) roll(); };
 
 /* ---------- owner, write-up ---------- */
@@ -400,11 +402,12 @@ function gallery() {
   $('grid').innerHTML = list.map(h => '<a href="#' + slug(h) + '"' + (h === hand ? ' aria-current="true"' : '') + '><span><img loading="lazy" alt="" width="480" height="480" src="data/thumbs/' + slug(h) + '.webp"></span><b>' + esc(h.name) + '</b><small>' + h.dof + ' DoF' + '</small></a>').join('');
 }
 for (const k of ['s-name', 's-dof']) $(k).onclick = () => { $('s-name').setAttribute('aria-pressed', k === 's-name'); $('s-dof').setAttribute('aria-pressed', k === 's-dof'); gallery(); };
+const mean2 = (h, m) => Object.keys(PROPS).reduce((s, k) => s + window.GRASP[h.id][k][m], 0) / 4;
 function grips() {
-  const G = window.GRASP, C = window.COMPARE, keys = Object.keys(PROPS), mean = h => keys.reduce((s, k) => s + G[h.id][k].held, 0) / keys.length, byErr = $('g-err').getAttribute('aria-pressed') === 'true';
+  const G = window.GRASP, C = window.COMPARE, keys = Object.keys(PROPS), mean = h => mean2(h, 'feel'), byErr = $('g-err').getAttribute('aria-pressed') === 'true';
   const list = HANDS.filter(h => G[h.id]).sort((a, b) => byErr ? C[a.id].tip - C[b.id].tip : mean(b) - mean(a));
-  $('grip-head').innerHTML = '<tr><th scope="col">Hand</th><th scope="col" class="n">Copying error</th><th scope="col" class="err">Held, average</th>' + keys.map(k => '<th scope="col" class="mid">' + PROPS[k][0] + '</th>').join('') + '</tr>';
-  $('grip-body').innerHTML = list.map(h => '<tr><th scope="row"><a href="#' + slug(h) + '">' + esc(h.name) + '</a></th><td class="n">' + C[h.id].tip.toFixed(1) + '%</td><td class="err"><div><i style="width:' + mean(h) * 100 + '%"></i></div><b>' + percent(mean(h)) + '</b></td>' + keys.map(k => '<td class="gap"><span style="background:rgb(20 20 20/' + (.03 + .42 * G[h.id][k].held).toFixed(2) + ')">' + Math.round(G[h.id][k].held * 100) + '</span></td>').join('') + '</tr>').join('');
+  $('grip-head').innerHTML = '<tr><th scope="col">Hand</th><th scope="col" class="n">Copying error</th><th scope="col" class="err">Held, as copied → by feel</th>' + keys.map(k => '<th scope="col" class="mid">' + PROPS[k][0] + '</th>').join('') + '</tr>';
+  $('grip-body').innerHTML = list.map(h => '<tr><th scope="row"><a href="#' + slug(h) + '">' + esc(h.name) + '</a></th><td class="n">' + C[h.id].tip.toFixed(1) + '%</td><td class="err"><div><i style="width:' + mean(h) * 100 + '%"></i><u style="left:' + mean2(h, 'copied') * 100 + '%"></u></div><b>' + Math.round(mean2(h, 'copied') * 100) + ' → ' + percent(mean(h)) + '</b></td>' + keys.map(k => '<td class="gap"><span style="background:rgb(20 20 20/' + (.03 + .42 * G[h.id][k].feel).toFixed(2) + ')">' + Math.round(G[h.id][k].feel * 100) + '</span></td>').join('') + '</tr>').join('');
 }
 for (const k of ['g-all', 'g-err']) $(k).onclick = () => { $('g-all').setAttribute('aria-pressed', k === 'g-all'); $('g-err').setAttribute('aria-pressed', k === 'g-err'); grips(); };
 $('grip-body').addEventListener('click', e => { if (e.target.closest('a')) setTab('grasp'); }); grips();
