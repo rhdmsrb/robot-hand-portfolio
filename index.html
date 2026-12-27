@@ -106,6 +106,22 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .grip thead .n,.grip .n{width:120px}#grasp .fingers{justify-content:flex-start;gap:20px}#grasp .fingers[hidden]{display:none}.grip td.err div{position:relative;width:calc(100% - 104px)}.grip td.err u{position:absolute;top:-5px;width:2px;height:20px;background:#141414;box-shadow:0 0 0 2px var(--bg,#eeeeec)}.grip td.err b{width:104px}@media(max-width:640px){.grip thead .n,.grip .n{width:52px}.grip td.err b{width:auto;white-space:nowrap}}#grasp .pull{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:14px 0 0;min-height:2.6em;line-height:1.3}#grasp dl{margin:12px 0 16px}#g-play:empty{display:none}
 #fnote.ask{color:#141414;font-weight:600}
+.duel{scroll-margin-top:20px;margin-bottom:64px}.duel>p:first-child{max-width:68ch;font-size:17px;margin-bottom:20px}.duel h3,.bar h3{margin:0;font-size:17px;font-weight:600}.duel .fingers{margin:0;gap:18px}.duel .fingers button{transition:transform 140ms var(--out)}.duel.idle .views,.duel.idle .time,.duel.idle .maps{display:none}
+.pickers{display:flex;flex-wrap:wrap;gap:4px 32px;align-items:center;margin-bottom:10px}.pickers label{font-size:14px;color:var(--dim);display:flex;gap:10px;align-items:center}.pickers select{font-family:inherit;font-size:16px;font-weight:600;color:var(--ink);height:44px;border:0;border-bottom:1px solid var(--line);background:none;max-width:100%;cursor:pointer}.pickers #d-look{margin-left:auto}
+.views{position:relative;min-height:clamp(340px,46vh,460px)}#d-lanes{min-height:60px}.tiles{display:grid;grid-template-columns:repeat(var(--w,3),minmax(0,1fr));gap:12px}.tile{position:relative;height:clamp(340px,46vh,460px);padding:16px 18px;border-radius:4px;background:linear-gradient(#e6e6e3,#d9d9d5);display:flex;flex-direction:column;justify-content:space-between}
+.tile>div,.tile>dl{position:relative;z-index:2;pointer-events:none}.tile h4{margin:0;font-size:14px;font-weight:400;color:var(--dim)}.tile .now{font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.3;margin-top:2px}.tile .now.held,.tile .now.lost{width:fit-content;margin:6px 0 4px;padding:3px 10px;border-radius:4px;background:var(--ink);color:#fff}.tile .now.lost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.tile .why{font-size:14px;color:#3c3c3a}.tile .eye{position:absolute;inset:60px 0 16px;z-index:0}
+.tile dl{margin:0;width:max-content}.tile dl div{display:block;border:0;padding:0}.tile dt{font-size:13px}.tile dd{text-align:left;font-size:15px;font-variant-numeric:tabular-nums}.tile dd i{display:block;height:3px;width:132px;margin-top:4px;background:linear-gradient(90deg,var(--ink) calc(var(--f,0)*100%),var(--line) 0)}
+.time{margin-top:14px;font-size:14px}.time>div,.lane{display:grid;grid-template-columns:104px minmax(0,1fr) 236px;gap:0 16px;align-items:center}.time button{height:44px;border:0;background:none;padding:0;font-size:15px;color:var(--dim);cursor:pointer}.time button[aria-pressed=true],#d-play{color:var(--ink);font-weight:600;text-align:left}.time input[type=range]{grid-column:auto}.time .rate{display:flex;gap:16px;align-items:center}.time output{font-variant-numeric:tabular-nums;min-width:48px;margin-right:auto}
+.lane{min-height:30px}.lane>b{font-weight:500}.lane>div{position:relative;height:22px;margin:0 9px}.lane>div::after{content:"";position:absolute;inset:-4px auto;left:calc(var(--k,0)*100%);width:2px;margin-left:-1px;background:var(--ink)}.lane i{position:absolute;inset:0 auto;padding-left:6px;font-size:12px;line-height:22px;font-style:normal;white-space:nowrap;overflow:hidden;box-shadow:inset 2px 0 var(--bg)}.lane i.redo{background:repeating-linear-gradient(135deg,#6b6b68 0 2px,transparent 2px 6px)!important}.lane u{position:absolute;top:1px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--ink);color:#fff;font-weight:600;font-size:15px;line-height:19px;text-align:center;text-decoration:none;box-shadow:0 0 0 2px var(--bg);z-index:1}.time+.note{margin:8px 0 0}
+.tested{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin-top:36px}.tested h3{grid-column:1/-1}.tested ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:20px 32px;align-content:start}.tested ol p{font-size:15px;color:#3c3c3a}.tested ol b{display:block;font-size:15px;font-weight:600}.tested.bare ol{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}.tested.bare .maps{display:none}
+.maps>div{display:grid;grid-template-columns:repeat(var(--w,3),minmax(0,1fr));gap:12px}.maps figure{margin:0}.maps svg{display:block;width:100%;max-width:280px;border-radius:4px;background:linear-gradient(#e6e6e3,#d9d9d5)}.maps figcaption{font-size:14px;margin-top:8px}.maps figcaption small{display:block;font-size:14px;color:var(--dim)}.maps .note{margin:12px 0 0}.maps .key{display:inline-flex;align-items:center;gap:3px;margin:0 2px}.maps .key i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(20 20 20/.45)}
+.lane i{container-type:inline-size}@container (max-width:29px){.lane i span{display:none}}
+.maps text{font-size:4.6px;fill:#3c3c3a;text-anchor:middle}
+.grip a[aria-current]{font-weight:600}.grip.three td.err div{width:calc(100% - 140px)}.grip.three td.err b{width:140px}.grip td.err u.feel{background:#fff;width:6px;margin-left:-2px;box-shadow:0 0 0 1.5px #141414;height:12px;top:-1px;border-radius:2px}@media(max-width:640px){.grip.three td.err b{width:auto}.grip .by{display:none}}
+@media(max-width:1080px){.tested{grid-template-columns:1fr}.tested.bare ol{grid-template-columns:1fr 1fr}.time>div,.lane{grid-template-columns:92px minmax(0,1fr) 190px}}
+@media(max-width:760px){.views{min-height:400px}.tiles{grid-template-columns:1fr;gap:8px}.tile{height:196px;padding:12px 14px}.tile>div,.tile>dl{max-width:46%}.tile .eye{inset:0 0 0 40%;max-width:none}.tile .now{font-size:16px}.tile .now.held,.tile .now.lost{padding:2px 8px;margin-top:4px;white-space:nowrap}.tile .why{font-size:13px;line-height:1.35}.tile dd i{width:104px}.pickers{column-gap:12px}.duel .fingers{gap:16px}.pickers label,.pickers select{width:100%}.pickers label{gap:14px}
+  .time>div,.lane{grid-template-columns:1fr auto;gap:0 12px}.time input[type=range]{grid-row:2;grid-column:1/-1}.time output{margin-right:8px}.lane{padding:6px 0}.lane>div{grid-row:2;grid-column:1/-1;margin-top:2px}.lane>span{text-align:right}.tested ol{gap:16px 20px}}
+@media(max-width:440px){.tested ol,.tested.bare ol{grid-template-columns:1fr}.maps figcaption,.maps figcaption small{font-size:13px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -121,7 +137,7 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
   </div>
   <div class="panel">
     <div class="tabs"><button id="t-follow" aria-pressed="true">Mirror me</button><button id="t-grasp" aria-pressed="false">Grasp</button><button id="t-pose" aria-pressed="false">Pose</button><button id="t-joint" aria-pressed="false">Joints</button></div>
-    <div class="box" id="box"><div id="sliders"></div><div id="joints" hidden><div class="fingers" id="fingers"></div><div id="jrows"></div></div><div id="follow" hidden><canvas id="cam" width="568" height="426" aria-hidden="true"></canvas><p class="note" id="fnote" role="status"></p><div class="go"><button id="f-cam"></button><button id="f-demo"></button></div></div><div id="grasp" hidden><div class="fingers" id="modes"><button data-m="feel">By feel</button><button data-m="copied">As copied</button></div><div class="fingers" id="props"></div><p class="pull" id="gnow" role="status"></p><dl id="gspec"></dl><p class="note">MuJoCo simulation. Both start from the same position, where possible one that only feel holds. The object is pulled from six sides, harder each round.</p></div></div>
+    <div class="box" id="box"><div id="sliders"></div><div id="joints" hidden><div class="fingers" id="fingers"></div><div id="jrows"></div></div><div id="follow" hidden><canvas id="cam" width="568" height="426" aria-hidden="true"></canvas><p class="note" id="fnote" role="status"></p><div class="go"><button id="f-cam"></button><button id="f-demo"></button></div></div><div id="grasp" hidden><div class="fingers" id="modes"><button data-m="copied">As copied</button><button data-m="feel">By feel</button><button data-m="regrasp">With regrasp</button></div><div class="fingers" id="props"></div><p class="pull" id="gnow" role="status"></p><dl id="gspec"></dl><p class="note">MuJoCo simulation. Every method starts from the same position. The object is pulled from six sides, harder each round.</p></div></div>
     <p class="note" id="gripnote" hidden>This hand is driven by linkages, so only the thumb base can move.</p>
     <div class="presets"><span id="p-pose"><button data-v="0,0,0">Palm</button><button data-v="180,0,0">Back</button><button data-v="90,0,0">Side</button><button data-v="-28,12,0">Reset</button></span><span id="p-joint" hidden><button id="open1">Open finger</button><button id="open">Open all</button></span><span id="p-grasp" hidden><button id="g-play"></button></span><span id="p-follow" hidden><button id="f-turn" aria-pressed="true"></button><button id="f-move" aria-pressed="true"></button></span><button id="copy"></button></div>
   </div>
@@ -134,7 +150,7 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
   <div class="cols">
     <div><h3>Converting the models</h3><p>A script reads each URDF and its STL meshes, cuts 4.94 million triangles to 1.19 million, and packs each hand into one file of about 1.2 MB. Only the hand on screen and the next one are loaded.</p><p>The files disagree on which way is up, so fingertip positions are used to turn each hand upright with its palm to the viewer.</p></div>
     <div><h3>Moving a human pose to a robot</h3><p>MediaPipe finds 21 points on the hand. Its picture points are accurate for open fingers and its 3D points for a closed fist, so the two are merged. Fingers are then measured in the palm's own frame, relative to their length, so size no longer matters.</p><p>Damped least squares then finds joint angles inside the URDF limits that match the direction of every finger bone as well as the fingertip. When the thumb nears a fingertip, closing that gap takes priority, so a pinch stays a pinch.</p></div>
-    <div><h3>Limits</h3><p>The comparison below uses a scripted motion. Following a camera adds the error of the hand tracker on top.</p><p>While following a hand, collisions are not checked, so parts can pass through each other. The grasp test below adds contact and gravity in simulation. Nothing here has been tested on a physical hand.</p></div>
+    <div><h3>Limits</h3><p>The comparison below uses a scripted motion. Following a camera adds the error of the hand tracker on top.</p><p>While following a hand, collisions are not checked, so parts can pass through each other. On eight hands the thumb is guided over the fingers in a fist. That applies only here, not in the comparison or the grasp test. The grasp test below adds contact and gravity in simulation. Nothing here has been tested on a physical hand.</p></div>
   </div>
 </div></section>
 <section class="band how" id="compare"><div class="in">
@@ -149,15 +165,28 @@ footer ul{margin:28px 0 0;padding:0;list-style:none;columns:2;column-gap:32px}fo
   <p class="note">Measured on the scripted example motion, not a camera. Fingertip error: mean distance between target and robot fingertip over five poses without a pinch, as a share of finger length. Gap: distance between thumb tip and fingertip points while pinching. Dark cells are over 4 mm. ROHand is left out because only its thumb can be driven here.</p>
 </div></section>
 <section class="band how" id="physics"><div class="in">
-  <div class="bar"><h2>Does the copied grasp hold?</h2><div><button id="g-all" aria-pressed="true">By success</button><button id="g-err" aria-pressed="false">By copying error</button></div></div>
-  <div class="cols three">
-    <div><h3>Copying well is not grasping well</h3><p>Fingertip error says almost nothing about grip: the rank correlation is only −0.13. Copied as it is, the motion of Wuji Hand V2 is within 3.7% but holds 36% of the time. RY-H2 is off by 18.3%, has 6 DoF, and holds 73%.</p></div>
-    <div><h3>Most losses happen before the grip</h3><p>A copied motion keeps going after the first touch and pushes 61% of the cans away. So I added a controller that works by feel: a finger stops where it touches, all tighten once two sides have contact, and the grip grows only when something slips.</p></div>
-    <div><h3>By feel, 51% becomes 61%</h3><p>I tuned it on six hands. The other thirteen gained nearly as much, 52% to 61%. After closing, the force on the objects is 36 to 46% lower. It does not help everywhere: the cube drops from 57% to 55%, and three hands gain nothing.</p></div>
+  <div class="bar"><h2>Does the copied grasp hold?</h2></div>
+  <div class="duel" id="duel">
+    <p>Watch the test itself. The same hand closes on the same object from the same start, once per method, and is then pulled from six sides, harder each round, until it loses the object. Drag one view to turn them all.</p>
+    <p class="note">These starts were chosen to show where the methods differ, so most are ones that only the regrasp holds. The dots below show how often each method holds overall.</p>
+    <div class="pickers"><label for="d-hand">Hand<select id="d-hand"></select></label><div class="fingers" id="d-props" role="group" aria-label="Object"></div><div class="fingers" id="d-look" role="group" aria-label="Viewing angle"><button data-a="0,0">Palm</button><button data-a="-38,14">Angle</button><button data-a="-82,8">Side</button></div></div>
+    <div class="views" id="d-views"><div class="tiles" id="d-tiles"></div><canvas id="d-canvas" role="img" aria-label="Side by side 3D replays of the grasp test, one per method. Drag to turn them together."></canvas></div>
+    <div class="time" id="d-time"><div><button id="d-play">Play</button><input type="range" id="d-at" min="0" max="1" value="0" step="1" aria-label="Time in the test"><div class="rate" id="d-rate" role="group" aria-label="Speed"><output id="d-sec" for="d-at">0.0 s</output><button data-s="1" aria-pressed="true">1×</button><button data-s=".25" aria-pressed="false">0.25×</button></div></div><section id="d-lanes" aria-label="What happened when"></section></div>
+    <p class="note" id="d-note" role="status"></p>
+    <div class="tested bare" id="d-tested"><h3>How it was tested</h3>
+      <ol><li><b>1. Place</b><p>The object floats in front of the open palm, at one of up to 24 start positions.</p></li><li><b>2. Close</b><p>The hand closes with one of 12 versions of the same human motion, in 1.3 s. It may push the object around.<span id="d-again" hidden> With regrasp it can also open, follow the object and close again, a few times at most, for up to about 9 s.</span></p></li><li><b>3. Pull from six sides</b><p>Gravity is switched on at 1 g and turns every 0.4 s: palm, wrist, fingertips and both sides. If the object moves more than 3 cm from where closing left it, it is lost.</p></li><li><b>4. Pull harder</b><p>The six pulls repeat at 2, 4 and 8 g until the object is lost. Surviving 1 g counts as held.</p></li></ol>
+      <div class="maps"><div id="d-maps"></div><p class="note" id="d-key"></p></div>
+    </div>
   </div>
+  <div class="cols three">
+    <div><h3>Copying well is not grasping well</h3><p>Fingertip error says almost nothing about grip: the rank correlation is only −0.21. Copied as it is, the motion of Wuji Hand V2 is within 3.7% but holds 48% of the time. RY-H2 is off by 18.3%, has 6 DoF, and holds 77%.</p></div>
+    <div><h3>Feeling alone helps little</h3><p>By feel, a finger stops where it touches, all tighten once two sides have contact, and the grip grows only when something slips. That presses 36 to 45% less on the object, but holds only a little more often: 64% against 61%. On seven of the 19 hands it gains nothing.</p></div>
+    <div><h3>Trying again: 64% becomes 73%</h3><p>In the hands I looked at, a lost object usually lay on top of the closed fist, so closing again on the spot changed nothing. With regrasp the hand opens, moves to where it last felt the object and closes again. That saves 26% of the tries that feel alone loses. I tuned it on six hands; the other thirteen also reach 73%.</p></div>
+  </div>
+  <div class="bar"><h3>All hands</h3><div><button id="g-all" aria-pressed="true">By success</button><button id="g-err" aria-pressed="false">By copying error</button></div></div>
   <table class="cmp grip"><thead id="grip-head"></thead><tbody id="grip-body"></tbody></table>
-  <p class="note">Share of tries in which the object stays in hand while 1 g pulls from six sides in turn, simulated in MuJoCo. The bar and the four objects show closing by feel, the mark on the bar shows the copied motion. Up to 288 tries per object: 12 motions from 24 positions, fewer where the object did not fit. Both use the same starts and the same limit of 5 N at the fingertip for every joint, so the test compares shape and control, not motors. With the fingers kept open, nothing is held.</p>
-  <p class="note">By feel, the hand knows its joint angles and where, how hard and with how much slip each link is touched, but not what or where the object is. The simulated sensors are ideal. In the tuning set (six hands, three motions), sensors that lag 30 ms and miss touches under 0.3 N cut the result from 61.5% to 52.7%, against 49.9% for copying. Friction 0.8, collision shapes are convex hulls, wrists are locked and no real hand was tested. Choose a hand to watch its replay.</p>
+  <p class="note">Share of tries in which the object stays in hand while 1 g pulls from six sides in turn, simulated in MuJoCo. <span id="g-key"></span> Up to 288 tries per object: 12 motions from 24 positions, fewer where the object did not fit. All use the same starts and the same limit of 5 N at the fingertip for every joint, so the test compares shape and control, not motors. With the fingers kept open, nothing is held.</p>
+  <p class="note">By feel, the hand knows its joint angles and where, how hard and with how much slip each link is touched, but not what or where the object is. The simulated sensors are ideal. In the tuning set (six hands, three motions), sensors that lag 30 ms and miss touches under 0.3 N cut regrasp from 72.7% to 66.5% and feel from 64.6% to 59.2%, against 58.1% for copying. Regrasp also gets more time and a perfect arm, and the lost object floats where it was left. On a table or in the air it would roll or fall. An earlier version of this test also failed tries in which the object moved over 6 cm during closing, even if the hand still had it. Friction 0.8, collision shapes are convex hulls, wrists are locked and no real hand was tested. Choose a hand to watch its replay.</p>
 </div></section>
 <section class="band" id="collection"><div class="in">
   <div class="bar"><h2>Collection</h2><div><button id="s-name" aria-pressed="true">By name</button><button id="s-dof" aria-pressed="false">By DoF</button></div></div>
@@ -349,29 +378,31 @@ $('f-move').onclick = () => { moving = !moving; if (!moving) centre(); buttons()
 
 /* ---------- grasp: replays of the MuJoCo test ---------- */
 const PROPS = { can: ['Can', '350 g'], ball: ['Ball', '58 g'], box: ['Box', '200 g'], cube: ['Cube', '30 g'] }, PULL = { '0,0,-1': 'into the palm', '0,0,1': 'away from the palm', '0,-1,0': 'towards the wrist', '0,1,0': 'towards the fingertips', '-1,0,0': 'towards the little finger', '1,0,0': 'towards the thumb' };
-let prop = 'can', way = 'feel', gloop = 0, gt = 0, run = null;
+let prop = 'can', way = 'regrasp', gloop = 0, gt = 0, run = null;
+const replays = {}, replay = h => replays[h.id] ??= new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'data/grasp/' + encodeURIComponent(h.id) + '.js'; e.onload = ok; e.onerror = () => { delete replays[h.id]; e.remove(); no(); }; document.head.append(e); });
 const percent = v => Math.round(v * 100) + '%';
-function drop() { cancelAnimationFrame(gloop); gloop = 0; if (run) { run = null; shown?.hold(null); if (shown) Object.assign(tq, shown.rest); } }
+function drop() { cancelAnimationFrame(gloop); gloop = 0; if (run) { run = null; shown?.hold(null); shown?.root.position.set(0, 0, 0); if (shown) Object.assign(tq, shown.rest); } }
 async function grasp() {
-  drop(); const h = hand, score = window.GRASP?.[h.id], name = prop;
-  $('props').innerHTML = Object.entries(PROPS).map(([k, [n]]) => '<button data-p="' + k + '" aria-pressed="' + (k === prop) + '">' + n + '</button>').join(''); $('g-play').textContent = ''; for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === way); $('modes').hidden = $('props').hidden = !score;
+  drop(); const h = hand, score = window.GRASP?.[h.id], name = prop, retry = score?.[name]?.regrasp != null, mode = way === 'regrasp' && !retry ? 'feel' : way;
+  $('props').innerHTML = Object.entries(PROPS).map(([k, [n]]) => '<button data-p="' + k + '" aria-pressed="' + (k === prop) + '">' + n + '</button>').join(''); $('g-play').textContent = ''; for (const b of $('modes').children) { b.setAttribute('aria-pressed', b.dataset.m === mode); b.hidden = b.dataset.m === 'regrasp' && !retry; } $('modes').hidden = $('props').hidden = !score;
   if (!score) { $('gspec').innerHTML = ''; $('gnow').textContent = 'Not tested: only the thumb of this hand can be driven.'; return; }
-  const s = score[name]; $('gspec').innerHTML = [['Held in ' + s.of + ' tries', percent(s[way]), ''], ['Force on the object', '', 'gforce']].map(([a, b, id]) => '<div><dt>' + a + '</dt><dd' + (id && ' id="' + id + '"') + '>' + b + '</dd></div>').join('');
+  const s = score[name]; $('gspec').innerHTML = [['Held in ' + s.of + ' tries', percent(s[mode]), ''], ['Force on the object', '', 'gforce']].map(([a, b, id]) => '<div><dt>' + a + '</dt><dd' + (id && ' id="' + id + '"') + '>' + b + '</dd></div>').join('');
   $('gnow').textContent = 'Loading replay';
   try {
-    if (!window.GRASPS?.[h.id]) await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'data/grasp/' + encodeURIComponent(h.id) + '.js'; e.onload = ok; e.onerror = () => { e.remove(); no(); }; document.head.append(e); });
-    await load(h); while (hand === h && tab === 'grasp' && shown?.id !== h.id) await new Promise(r => setTimeout(r, 50));
+    await replay(h); await load(h); while (hand === h && tab === 'grasp' && shown?.id !== h.id) await new Promise(r => setTimeout(r, 50));
   } catch { if (hand === h) $('gnow').textContent = 'The replay did not load.'; return; }
   if (hand !== h || tab !== 'grasp' || prop !== name) return;
-  run = window.GRASPS[h.id][name]?.[way]; if (!run) { $('gnow').textContent = 'This hand never held the ' + PROPS[name][0].toLowerCase() + '.'; return; }
-  set({ yaw: -38, pitch: 14, roll: 0 }); gt = performance.now(); if (calm.matches) { frameAt(45); $('g-play').textContent = 'Play'; } else roll();
+  const all = window.GRASPS?.[h.id]?.[name], r = all?.[mode]; if (!r?.q?.length) { $('gnow').textContent = all ? 'No replay for this method.' : 'This hand never held the ' + PROPS[name][0].toLowerCase() + '.'; return; }
+  run = study(mode, r, name);
+  set({ yaw: -38, pitch: 14, roll: 0 }); gt = performance.now(); if (calm.matches) { frameAt(Math.min(45, run.end)); $('g-play').textContent = 'Play'; } else roll();
 }
 function frameAt(i) {
-  const f = run.q[i], n = run.j.length, g = run.g[i], level = Math.max(...g.map(Math.abs)); run.j.forEach((j, k) => { tq[j] = nq[j] = f[k] / 1e3; });
-  shown.hold(prop, f.slice(n, n + 3).map(v => v / 1e4), f.slice(n + 3), g);
-  $('gforce').textContent = run.f[i] + ' N'; const text = i > run.q.length - 14 && run.level < 8 ? (run.level ? 'Slips at ' + level + ' g' : 'Dropped') : !level ? 'Closing on the ' + PROPS[prop][0].toLowerCase() + ' (' + PROPS[prop][1] + ')' : level + ' g ' + PULL[g.map(v => Math.sign(v)).join()]; if ($('gnow').textContent !== text) $('gnow').textContent = text; wake();
+  const { r, n } = run, f = r.q[i]; r.j.forEach((j, k) => { tq[j] = nq[j] = f[k] / 1e3; });
+  shown.root.position.set(...moved(r, i)).multiplyScalar(shown.root.scale.x); shown.hold(prop, f.slice(n, n + 3).map(v => v / 1e4), f.slice(n + 3), r.g[i]);
+  const s = phase(run, i), text = over(run, i) ? run.lost == null ? run.verdict : run.fail : s === RETRY ? 'Lost it. Moving to where it last felt the object' : s === 'Closing' ? 'Closing on the ' + PROPS[prop][0].toLowerCase() + ' (' + PROPS[prop][1] + ')' : s;
+  $('gforce').textContent = r.f[i] + ' N'; if ($('gnow').textContent !== text) $('gnow').textContent = text; wake();
 }
-function roll() { $('g-play').textContent = 'Pause'; gloop = requestAnimationFrame(function step(t) { gloop = requestAnimationFrame(step); if (run && scrollY < $('stage').clientHeight) frameAt(Math.floor(Math.max(0, t - gt) / 1000 * 30) % run.q.length); }); }
+function roll() { $('g-play').textContent = 'Pause'; gloop = requestAnimationFrame(function step(t) { gloop = requestAnimationFrame(step); if (run && scrollY < $('stage').clientHeight) frameAt(Math.floor(Math.max(0, t - gt) / 1000 * 30) % (run.end + 1)); }); }
 $('props').onclick = e => { const b = e.target.closest('button'); if (b) { prop = b.dataset.p; grasp(); $('props').querySelector('[data-p="' + prop + '"]').focus({ preventScroll: true }); } };
 $('modes').onclick = e => { const b = e.target.closest('button'); if (b) { way = b.dataset.m; grasp(); } };
 $('g-play').onclick = () => { if (gloop) { cancelAnimationFrame(gloop); gloop = 0; $('g-play').textContent = 'Play'; } else if (run) roll(); };
@@ -402,16 +433,20 @@ function gallery() {
   $('grid').innerHTML = list.map(h => '<a href="#' + slug(h) + '"' + (h === hand ? ' aria-current="true"' : '') + '><span><img loading="lazy" alt="" width="480" height="480" src="data/thumbs/' + slug(h) + '.webp"></span><b>' + esc(h.name) + '</b><small>' + h.dof + ' DoF' + '</small></a>').join('');
 }
 for (const k of ['s-name', 's-dof']) $(k).onclick = () => { $('s-name').setAttribute('aria-pressed', k === 's-name'); $('s-dof').setAttribute('aria-pressed', k === 's-dof'); gallery(); };
+// State of the side-by-side replay in the grasp section; the code is below, after the 3D part.
+const duo = { hand: null, prop: 'can', runs: [], t: 0, n: 1, speed: 1, on: false, near: false, seen: false, clear: false, show: false, loop: 0, last: 0, yaw: -38, pitch: 14, model: null, ghost: null, mid: [0, 0, 0], half: 0, job: 0 };
 const mean2 = (h, m) => Object.keys(PROPS).reduce((s, k) => s + window.GRASP[h.id][k][m], 0) / 4;
 function grips() {
-  const G = window.GRASP, C = window.COMPARE, keys = Object.keys(PROPS), mean = h => mean2(h, 'feel'), byErr = $('g-err').getAttribute('aria-pressed') === 'true';
-  const list = HANDS.filter(h => G[h.id]).sort((a, b) => byErr ? C[a.id].tip - C[b.id].tip : mean(b) - mean(a));
-  $('grip-head').innerHTML = '<tr><th scope="col">Hand</th><th scope="col" class="n">Copying error</th><th scope="col" class="err">Held, as copied → by feel</th>' + keys.map(k => '<th scope="col" class="mid">' + PROPS[k][0] + '</th>').join('') + '</tr>';
-  $('grip-body').innerHTML = list.map(h => '<tr><th scope="row"><a href="#' + slug(h) + '">' + esc(h.name) + '</a></th><td class="n">' + C[h.id].tip.toFixed(1) + '%</td><td class="err"><div><i style="width:' + mean(h) * 100 + '%"></i><u style="left:' + mean2(h, 'copied') * 100 + '%"></u></div><b>' + Math.round(mean2(h, 'copied') * 100) + ' → ' + percent(mean(h)) + '</b></td>' + keys.map(k => '<td class="gap"><span style="background:rgb(20 20 20/' + (.03 + .42 * G[h.id][k].feel).toFixed(2) + ')">' + Math.round(G[h.id][k].feel * 100) + '</span></td>').join('') + '</tr>').join('');
+  const G = window.GRASP, C = window.COMPARE, keys = Object.keys(PROPS), all = HANDS.filter(h => G[h.id]), three = all.every(h => keys.every(k => G[h.id][k].regrasp != null)), top = three ? 'regrasp' : 'feel', mean = h => mean2(h, top), byErr = $('g-err').getAttribute('aria-pressed') === 'true';
+  const list = all.sort((a, b) => byErr ? C[a.id].tip - C[b.id].tip : mean(b) - mean(a)), num = (h, m) => Math.round(mean2(h, m) * 100);
+  $('grip-head').parentNode.classList.toggle('three', three);
+  $('g-key').textContent = three ? 'The bar and the four objects show closing with regrasp. On the bar, the black line marks the copied motion and the white mark closing by feel.' : 'The bar and the four objects show closing by feel, the mark on the bar shows the copied motion.';
+  $('grip-head').innerHTML = '<tr><th scope="col" rowspan="2">Hand</th><th scope="col" rowspan="2" class="n">Copying error</th><th scope="col" rowspan="2" class="err">Held, as copied → ' + (three ? '<span class="by">by feel → </span>with regrasp' : 'by feel') + '</th><th scope="colgroup" colspan="4" class="mid">Held by object, ' + (three ? 'with regrasp' : 'by feel') + ' (%)</th></tr><tr>' + keys.map(k => '<th scope="col" class="mid">' + PROPS[k][0] + '</th>').join('') + '</tr>';
+  $('grip-body').innerHTML = list.map(h => '<tr><th scope="row"><a href="#' + slug(h) + '"' + (h === duo.hand ? ' aria-current="true"' : '') + '>' + esc(h.name) + '</a></th><td class="n">' + C[h.id].tip.toFixed(1) + '%</td><td class="err"><div><i style="width:' + mean(h) * 100 + '%"></i>' + (three ? '<u class="feel" style="left:' + mean2(h, 'feel') * 100 + '%"></u>' : '') + '<u style="left:' + mean2(h, 'copied') * 100 + '%"></u></div><b>' + num(h, 'copied') + ' → ' + (three ? '<span class="by">' + num(h, 'feel') + ' → </span>' : '') + num(h, top) + '%</b></td>' + keys.map(k => '<td class="gap"><span style="background:rgb(20 20 20/' + (.03 + .42 * G[h.id][k][top]).toFixed(2) + ')">' + Math.round(G[h.id][k][top] * 100) + '</span></td>').join('') + '</tr>').join('');
 }
 for (const k of ['g-all', 'g-err']) $(k).onclick = () => { $('g-all').setAttribute('aria-pressed', k === 'g-all'); $('g-err').setAttribute('aria-pressed', k === 'g-err'); grips(); };
-$('grip-body').addEventListener('click', e => { if (e.target.closest('a')) setTab('grasp'); }); grips();
-for (const id of ['grid', 'cmp-body', 'grip-body']) $(id).addEventListener('click', e => { if (e.target.closest('a')) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+grips();
+for (const id of ['grid', 'cmp-body']) $(id).addEventListener('click', e => { if (e.target.closest('a')) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
 $('credits').innerHTML = HANDS.map(h => '<li><b>' + esc(h.name) + '</b><br>' + esc(h.maker) + ', ' + esc(h.license) + '</li>').join('');
 const step = d => { const i = HANDS.indexOf(hand); location.hash = slug(HANDS[(i + d + HANDS.length) % HANDS.length]); };
 $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
@@ -463,7 +498,9 @@ function frameCam(r) {
 
 // One studio finish for all: keep each part's lightness, mute the CAD colours.
 const finish = c => { const l = c[0] * .3 + c[1] * .59 + c[2] * .11; return c.map(v => .1 + .76 * (l + (v - l) * .05)); };
-function build(data) {
+// Hands whose thumb settled in a different place each time, or stuck out of the fist. The rest look better without it.
+const TUCK = new Set(['ruiyan_ryh2', 'ruiyan_ryh5', 'robotera_xhand1', 'inspire_rh56f1', 'brainco_revo2', 'ethz_orcahandv2', 'agibot_omnihandpro', 'psyonic_abilityhand']);
+function build(data, id) {
   const raw = Uint8Array.from(atob(data.bin), c => c.charCodeAt(0)).buffer;
   const geo = data.meshes.map(m => {
     const g = new THREE.BufferGeometry();
@@ -518,8 +555,9 @@ function build(data) {
     arrow.visible = !!name && g.some(v => v); if (!name) return;
     held.position.set(...pos).add(model.position); held.quaternion.set(quat[1], quat[2], quat[3], quat[0]).normalize();
     if (arrow.visible) { const level = Math.max(...g.map(Math.abs)); arrow.position.copy(held.position); arrow.setDirection(new THREE.Vector3(...g).normalize()); arrow.setLength(.085 + .02 * Math.log2(level), .022, .016); }
+    return held;
   };
-  return { hold, root: holder, rig: RETARGET.rig(data, raw), nodes: data.nodes, apply, rest, pick, free: () => { geo.forEach(g => g.dispose()); Object.values(mats).forEach(m => m.dispose()); } };
+  return { hold, root: holder, rig: RETARGET.rig(data, raw, { tuck: TUCK.has(id) }), nodes: data.nodes, apply, rest, pick, free: () => { geo.forEach(g => g.dispose()); Object.values(mats).forEach(m => m.dispose()); } };
 }
 
 const markGeo = new THREE.TorusGeometry(.13, .0045, 8, 64);
@@ -534,7 +572,7 @@ function details() {
 }
 async function show(h) {
   hand = h; run = null;
-  details(); if (tab === 'grasp') grasp();
+  details(); if (tab === 'grasp') grasp(); if (h !== duo.hand && window.GRASP?.[h.id]) stageDuo(h);
   $('r-grip').disabled = $('n-grip').disabled = !h.grip; $('gripnote').hidden = h.grip;
   if (!h.grip) set({ grip: 0 });
   $('grid').querySelectorAll('a').forEach(a => a.hash === '#' + slug(h) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
@@ -543,7 +581,7 @@ async function show(h) {
   try {
     const data = await load(h); if (hand !== h) return;
     if (shown) { gRoll.remove(shown.root); shown.free(); }
-    shown = build(data); shown.id = h.id; gRoll.add(shown.root); tq = { ...shown.rest }; set({ grip: target.grip });
+    shown = build(data, h.id); shown.id = h.id; gRoll.add(shown.root); tq = { ...shown.rest }; set({ grip: target.grip });
     if (saved?.id === h.id) for (const n of shown.nodes) if (n.l && Number.isFinite(saved.q?.[n.j])) tq[n.j] = Math.min(n.hi, Math.max(n.lo, saved.q[n.j]));
     saved = null; nq = { ...tq }; joints(); $('msg').textContent = ''; draw();
     const i = HANDS.indexOf(h); load(HANDS[(i + 1) % HANDS.length]).catch(() => {});
@@ -588,6 +626,141 @@ view.addEventListener('pointerup', e => {
   const f = shown.pick(ray); if (f >= 0) { finger = f; setTab('joint'); joints(); }
 });
 
+/* ---------- grasp test side by side: one hand in one scene, posed and drawn once per method ---------- */
+const WAYS = { copied: 'As copied', feel: 'By feel', regrasp: 'With regrasp' }, apart = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+const dScene = new THREE.Scene(), dCam = new THREE.PerspectiveCamera(26, 1, .1, 50), dYaw = new THREE.Group(), dPitch = new THREE.Group(), dHome = new THREE.Group(); dScene.add(dYaw); dYaw.add(dPitch); dPitch.add(dHome);
+let dGl = null, boxes = [];
+// Where the whole hand has moved to, in metres. The object is stored relative to the hand, so moving the hand model moves both.
+const moved = (r, i) => (r.a?.[i] || [0, 0, 0]).map(v => v / 1e4);
+// Reads one record: when the pull starts, how often the hand tried, and where the object was lost. The 3 cm limit is that of grasp.py.
+function study(way, r, name) {
+  const n = r.j.length, end = r.q.length - 1, pos = i => r.q[i].slice(n, n + 3).map(v => v / 1e4), pull = r.g.map(g => Math.max(...g.map(Math.abs))), first = pull.findIndex(v => v > 0), g0 = first < 0 ? end + 1 : first, home = pos(Math.max(0, g0 - 1));
+  let c = 1; const tries = pull.map((_, i) => r.s?.[i] === 2 && r.s[i - 1] !== 2 ? ++c : c), o = { way, r, n, end, pull, g0, home, tries, lost: null };
+  if (r.level >= 8) return { ...o, verdict: 'Held to 8 g', why: 'It never lost the ' + PROPS[name][0].toLowerCase() };
+  if (r.level < 0) return { ...o, lost: end, fail: 'Simulation failed', verdict: 'Simulation failed', why: 'It became unstable, so this try counts as lost' };
+  if (!r.level && (g0 > end || !r.f[g0 - 1])) return { ...o, lost: Math.min(end, g0), fail: 'Never held', verdict: 'Never held', why: 'Nothing touched it when the pull began, and then it moved over 3 cm' };
+  let lost = end; while (lost > g0 && apart(pos(lost - 1), home) > .03) lost--;
+  const fail = 'Lost at ' + pull[lost] + ' g', way2 = 'pulled ' + towards(r.g[lost]);
+  return { ...o, lost, fail, verdict: r.level ? 'Held to ' + r.level + ' g' : fail, why: r.level ? fail + ', ' + way2 : 'P' + way2.slice(1) };
+}
+const towards = g => PULL[g.map(v => Math.sign(v)).join()] || '', shade = v => { const c = Math.round(250 - 230 * v); return 'rgb(' + c + ' ' + c + ' ' + c + ')'; };
+const RETRY = 'Lost it. Trying again', over = (o, i) => i >= (o.lost ?? o.end), phase = (o, i) => { const s = o.r.s?.[i]; return over(o, i) ? o.verdict : o.pull[i] ? o.pull[i] + ' g ' + towards(o.r.g[i]) : s === 2 ? RETRY : s === 1 ? 'Tightening' : 'Closing' + (o.tries[i] > 1 ? ', try ' + o.tries[i] : ''); };
+function pickers() {
+  $('d-hand').innerHTML = HANDS.filter(h => window.GRASP?.[h.id]).sort((a, b) => a.name.localeCompare(b.name)).map(h => '<option value="' + esc(h.id) + '"' + (h === duo.hand ? ' selected' : '') + '>' + esc(h.name) + '</option>').join('');
+  $('d-props').innerHTML = Object.entries(PROPS).map(([k, [n]]) => '<button data-p="' + k + '" aria-pressed="' + (k === duo.prop) + '">' + n + '</button>').join('');
+  $('grip-body').querySelectorAll('a').forEach(a => a.hash === '#' + slug(duo.hand) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+}
+async function stageDuo(h = duo.hand, name = duo.prop) {
+  const job = ++duo.job; duo.hand = h; duo.prop = name; duo.on = false; pickers(); if (!duo.near) return;
+  $('d-note').textContent = 'Loading replay'; $('d-views').classList.add('busy'); let data = null, bad = false;
+  try { await replay(h); } catch { bad = true; }
+  if (dGl && !bad) data = await load(h).catch(() => null);
+  if (job !== duo.job) return; $('d-views').classList.remove('busy');
+  const e = window.GRASPS?.[h.id]?.[name]; duo.runs = Object.keys(WAYS).filter(k => e?.[k]?.q?.length).map(k => study(k, e[k], name)); duo.t = 0; duo.n = Math.max(2, ...duo.runs.map(o => o.end + 1));
+  $('duel').classList.toggle('idle', !duo.runs.length); $('d-tested').classList.add('bare');
+  if (!duo.runs.length) { $('d-note').textContent = bad ? 'The replay did not load.' : 'No replay: no method ever held the ' + PROPS[name][0].toLowerCase() + ' with this hand.'; return; }
+  if (dGl && duo.model?.id !== h.id) { if (duo.model) { duo.model.hold(null); dHome.remove(duo.model.root); duo.model.free(); duo.model = null; } if (data) { duo.model = build(data, h.id); duo.model.id = h.id; dHome.add(duo.model.root); } }
+  $('d-note').textContent = !dGl ? 'This browser cannot show 3D (WebGL).' : !duo.model ? 'The 3D model did not load.' : duo.runs.some(o => o.r.s?.includes(2)) ? 'Pale: closing. Striped: the hand lets go and moves to where it last felt the object, so it reaches the pulls later. ×: the object is lost.' : 'Pale: closing. ×: the object is lost.';
+  // One camera for all views, wide enough for the hand that moves most.
+  const at = [0, 1, 2].map(c => [0, ...duo.runs.flatMap(o => (o.r.a || []).map(a => a[c] / 1e4))].reduce(([lo, hi], v) => [Math.min(lo, v), Math.max(hi, v)], [0, 0])); duo.mid = at.map(([lo, hi]) => (lo + hi) / 2); duo.half = Math.hypot(...at.map(([lo, hi]) => hi - lo)) / 2;
+  $('d-again').hidden = !duo.runs.some(o => o.way === 'regrasp'); tiles(); lanes(); if (duo.model) haunt(); maps(e.test); fitDuo(); playDuo(!calm.matches);
+}
+function tiles() {
+  $('duel').style.setProperty('--w', duo.runs.length); const max = Math.max(1, ...duo.runs.flatMap(o => o.r.f));
+  $('d-tiles').innerHTML = duo.runs.map(o => '<div class="tile"><div><h4>' + WAYS[o.way] + '</h4><p class="now"></p><p class="why"></p></div><dl><div><dt>Force on the object</dt><dd><span></span><i></i></dd></div></dl><span class="eye"></span></div>').join('');
+  duo.runs.forEach((o, i) => { const t = $('d-tiles').children[i]; Object.assign(o, { max, tile: t, now: t.querySelector('.now'), say: t.querySelector('.why'), force: t.querySelector('dd span'), bar: t.querySelector('dd i') }); });
+  $('d-at').max = duo.n - 1;
+}
+function lanes() {
+  const at = i => (i / (duo.n - 1) * 100).toFixed(2) + '%';
+  $('d-lanes').innerHTML = duo.runs.map(o => { const stop = o.lost ?? o.end, kind = i => o.pull[i] || (o.r.s?.[i] === 2 ? 'redo' : 0); let bits = '';
+    for (let i = 0, k; i < stop; i = k) { k = i + 1; while (k < stop && kind(k) === kind(i)) k++; const v = o.pull[i], redo = kind(i) === 'redo'; bits += '<i' + (redo ? ' class="redo" title="Letting go and moving after the object"' : '') + ' style="left:' + at(i) + ';width:' + at(k - i) + ';background:rgb(20 20 20/' + (v ? .1 + .07 * Math.log2(v) : .04).toFixed(2) + ')"><span>' + (redo ? '' : v ? v + ' g' : o.tries[i] > 1 ? 'Try ' + o.tries[i] : 'Close') + '</span></i>'; }
+    return '<div class="lane"><b>' + WAYS[o.way] + '</b><div>' + bits + (o.lost == null ? '' : '<u style="left:' + at(o.lost) + '" title="Lost after ' + (o.lost / 30).toFixed(1) + ' s">×</u>') + '</div><span>' + o.verdict + (o.r.level > 0 && o.lost != null ? ', lost at ' + o.pull[o.lost] + ' g' : '') + '</span></div>'; }).join('');
+}
+// A pale copy of the object stays at the start while the hand closes, so a push is easy to see.
+function haunt() {
+  const m = duo.model, o = duo.runs[0], f = o.r.q[0], held = m.hold(duo.prop, f.slice(o.n, o.n + 3).map(v => v / 1e4), f.slice(o.n + 3), [0, 0, 0]);
+  duo.ghost?.removeFromParent(); duo.ghost = new THREE.Mesh(held.geometry, new THREE.MeshBasicMaterial({ color: '#4d7690', transparent: true, opacity: .2, depthWrite: false })); const s = m.root.scale.x; duo.ghost.position.copy(held.position).multiplyScalar(s); duo.ghost.scale.setScalar(s); duo.ghost.quaternion.copy(held.quaternion); dHome.add(duo.ghost); dHome.position.set(...duo.mid).multiplyScalar(-s);
+}
+// Between two frames positions are blended, so slow motion stays smooth.
+function poseDuo(o, t) {
+  const i = Math.min(o.end, Math.floor(t)), a = o.r.q[i], b = o.r.q[Math.min(o.end, i + 1)], k = t < o.end ? t - i : 0, turned = a.slice(-4).reduce((s, v, c) => s + v * b[b.length - 4 + c], 0) < 0 ? -1 : 1;
+  const f = a.map((v, c) => v + ((c < o.n + 3 ? 1 : turned) * b[c] - v) * k), p = f.slice(o.n, o.n + 3).map(v => v / 1e4), gone = i >= o.g0 && apart(p, o.home) > .3, m = duo.model, h = moved(o.r, i), to = moved(o.r, Math.min(o.end, i + 1));
+  m.root.position.set(...h.map((v, c) => v + (to[c] - v) * k)).multiplyScalar(m.root.scale.x);
+  m.apply({ ...m.rest, ...Object.fromEntries(o.r.j.map((j, c) => [j, f[c] / 1e3])) }, '', -1);
+  m.hold(duo.prop, p, f.slice(o.n + 3), gone ? [0, 0, 0] : o.r.g[i]).visible = !gone; duo.ghost.visible = i < o.g0;
+}
+function drawDuo() {
+  const T = Math.floor(duo.t); $('d-at').value = T; paint($('d-at'), T); $('d-at').setAttribute('aria-valuetext', (T / 30).toFixed(1) + ' seconds'); $('d-sec').textContent = (T / 30).toFixed(1) + ' s'; $('d-time').style.setProperty('--k', duo.t / (duo.n - 1));
+  duo.runs.forEach((o, k) => {
+    const i = Math.min(o.end, T), done = over(o, i), text = phase(o, i);
+    if (o.now.textContent !== text) { o.now.textContent = text; o.now.className = 'now' + (done ? o.r.level > 0 ? ' held' : ' lost' : ''); o.say.textContent = done ? o.why : text === RETRY ? 'Moving to where it last felt the object' : ''; }
+    o.force.textContent = (o.r.f[i] ?? 0) + ' N'; o.bar.style.setProperty('--f', (o.r.f[i] ?? 0) / o.max);
+    if (!duo.model || !boxes[k] || !duo.show) return; const b = boxes[k];
+    poseDuo(o, duo.t); dYaw.rotation.y = duo.yaw * DEG; dPitch.rotation.x = duo.pitch * DEG;
+    // The hand is centred on the free part of its tile, the picture still fills the whole tile.
+    dCam.aspect = b.w / b.h; const d = (1.02 + duo.half * duo.model.root.scale.x) * b.h / (Math.min(b.ew, b.eh) * Math.tan(13 * DEG)); dCam.near = Math.max(.1, d - 2.5); dCam.position.set(0, d * .1 - .14, d * .995); dCam.lookAt(0, -.14, 0); dCam.setViewOffset(b.w, b.h, b.w / 2 - b.ex, b.h / 2 - b.ey, b.w, b.h);
+    dGl.setViewport(b.x, b.y, b.w, b.h); dGl.setScissor(b.x, b.y, b.w, b.h); dGl.render(dScene, dCam);
+  });
+}
+function fitDuo() {
+  const c = $('d-canvas'), H = c.clientHeight; if (!dGl || !H) return; dGl.setPixelRatio(Math.min(devicePixelRatio, 2)); dGl.setSize(c.clientWidth, H, false); dGl.setScissorTest(true);
+  boxes = duo.runs.map(({ tile: t }) => { const e = t.querySelector('.eye'); return { x: t.offsetLeft, y: H - t.offsetTop - t.offsetHeight, w: t.offsetWidth, h: t.offsetHeight, ex: e.offsetLeft + e.offsetWidth / 2, ey: e.offsetTop + e.offsetHeight / 2, ew: e.offsetWidth, eh: e.offsetHeight }; }); wakeDuo();
+}
+function wakeDuo() { if (!duo.loop && duo.seen && duo.runs.length) { duo.last = performance.now(); duo.loop = requestAnimationFrame(beatDuo); } }
+function beatDuo(t) {
+  duo.loop = 0; if (!duo.seen || !duo.runs.length) return;
+  if (duo.on && duo.clear) { duo.t = Math.min(duo.n - 1, duo.t + Math.min(100, Math.max(0, t - duo.last)) * .03 * duo.speed); if (duo.t >= duo.n - 1) playDuo(false); } duo.last = t;
+  drawDuo(); if (duo.on && duo.clear) duo.loop = requestAnimationFrame(beatDuo);
+}
+function playDuo(on) { if (on && duo.t >= duo.n - 1) duo.t = 0; duo.on = on; $('d-play').textContent = on ? 'Pause' : duo.t >= duo.n - 1 ? 'Play again' : 'Play'; if (on) wakeDuo(); }
+
+/* The start positions in mm. Over the palm: 6 rows from wrist to fingertips x 2 sideways x 2 heights, seen from the front, with the two heights side by side. A place that did not fit in this motion takes its position from the others.
+   For the cube the grid moves with every motion, so only the place within it is drawn: 3 x 3, once nearer the thumb and once nearer the finger. */
+function layout(spots, pinch) {
+  if (pinch) return spots.length === 18 ? spots.map((_, i) => [(i % 2 ? 19 : -19) + (Math.floor(i / 6) - 1) * 8, (Math.floor(i / 2) % 3 - 1) * 10]) : null;
+  if (spots.length !== 24 || !spots.some(s => s)) return null;
+  const line = (at, c, gap) => { const got = spots.flatMap((s, i) => s ? [[at(i), s[c] * 1e3]] : []).sort((a, b) => a[0] - b[0]), [p, q] = [got[0], got[got.length - 1]], step = q[0] > p[0] ? (q[1] - p[1]) / (q[0] - p[0]) : gap; return i => p[1] + (at(i) - p[0]) * step; };
+  const y = line(i => Math.floor(i / 4), 1, 11), x = line(i => Math.floor(i / 2) % 2, 0, 16); return spots.map((_, i) => [x(i) + (i % 2 ? 4 : -4), y(i)]);
+}
+function maps(test) {
+  const pinch = duo.prop === 'cube', ways = duo.runs.map(o => o.way).filter(k => test?.got?.[k]?.length), dots = ways.length && test.spots?.length ? layout(test.spots, pinch) : null; $('d-tested').classList.toggle('bare', !dots); if (!dots) return;
+  const xs = dots.map(d => d[0]), ys = dots.map(d => d[1]), mid = [xs, ys].map(v => (Math.min(...v) + Math.max(...v)) / 2), W = pinch ? 76 : Math.max(110, Math.max(...ys) - Math.min(...ys) + 50), H = pinch ? 48 : W, top = pinch ? -27 : -mid[1] - H / 2, pic = pinch ? '' : portrait(mid, W), pick = test.pick?.[1], tries = test.got[ways[0]].length; let unfit = false;
+  $('d-maps').innerHTML = ways.map(k => {
+    const all = test.got[k].flat().filter(v => v != null), won = all.filter(v => v >= 1).length;
+    const marks = dots.map(([x, y], i) => { const v = test.got[k].map(m => m?.[i]).filter(v => v != null), n = v.filter(l => l >= 1).length, at = 'cx="' + x.toFixed(1) + '" cy="' + (-y).toFixed(1) + '"'; if (!v.length) { unfit = true; return '<circle ' + at + ' r="1" fill="#141414" fill-opacity=".45"><title>The object did not fit here</title></circle>'; } return (i === pick ? '<circle ' + at + ' r="4.8" fill="#fff" stroke="#141414" stroke-width="1"/>' : '') + '<circle ' + at + ' r="3.4" fill="' + shade(n / v.length) + '" stroke="#141414" stroke-opacity=".55" stroke-width=".4"><title>Held with ' + n + ' of ' + v.length + ' motions' + (i === pick ? ', start of this replay' : '') + '</title></circle>'; });
+    return '<figure><svg viewBox="' + [mid[0] - W / 2, top, W, H].map(v => v.toFixed(1)).join(' ') + '" role="img" aria-label="' + WAYS[k] + ': held in ' + won + ' of ' + all.length + ' tries, from ' + dots.length + ' start positions">' + (pic ? '<image href="' + pic + '" x="' + (mid[0] - W / 2) + '" y="' + top + '" width="' + W + '" height="' + H + '" opacity=".5"/>' : '') + (pinch ? '<text x="-19" y="-19">Thumb side</text><text x="19" y="-19">Finger side</text>' : '') + (marks[pick] ? marks.filter((_, i) => i !== pick).join('') + marks[pick] : marks.join('')) + '</svg><figcaption>' + WAYS[k] + '<small>' + (all.length ? percent(won / all.length) + ' of ' + all.length + ' tries held' : 'No data') + '</small></figcaption></figure>';
+  }).join('');
+  $('d-key').innerHTML = (pinch ? 'Each dot is a start position relative to the point where thumb and index finger meet. That point moves with each motion.' : 'Each dot is a start position over the palm. Of two dots side by side, the right one starts 1 cm further out.') + ' Held with <span class="key">0' + [0, .25, .5, .75, 1].map(v => '<i style="background:' + shade(v) + '"></i>').join('') + tries + '</span> of ' + tries + ' motions.' + (pick == null ? '' : ' The ringed dot is the start of this replay' + (test.pick[0] == null ? '' : ', with motion ' + (test.pick[0] + 1)) + '.') + (unfit ? ' Specks: the object did not fit.' : '');
+}
+// The open hand from the front, as a backdrop for the maps.
+function portrait(mid, W) {
+  const m = duo.model, o = duo.runs[0]; if (!m) return ''; duo.t = 0; poseDuo(o, 0); const held = m.hold(duo.prop, [0, 0, 0], [1, 0, 0, 0], [0, 0, 0]), off = held.position, s = m.root.scale.x, x = (mid[0] / 1e3 + off.x) * s, y = (mid[1] / 1e3 + off.y) * s, h = W / 2e3 * s;
+  held.visible = duo.ghost.visible = false; dYaw.rotation.y = dPitch.rotation.x = 0; m.root.position.set(0, 0, 0); dHome.position.set(0, 0, 0); const c = new THREE.OrthographicCamera(x - h, x + h, y + h, y - h, .1, 20); c.position.z = 8;
+  dGl.setScissorTest(false); dGl.setPixelRatio(1); dGl.setSize(480, 480, false); dGl.setViewport(0, 0, 480, 480); dGl.render(dScene, c); dHome.position.set(...duo.mid).multiplyScalar(-s); return dGl.domElement.toDataURL('image/webp', .8);
+}
+
+try {
+  dGl = new THREE.WebGLRenderer({ canvas: $('d-canvas'), antialias: true, alpha: true }); dGl.toneMapping = THREE.NeutralToneMapping; dGl.shadowMap.enabled = true; dGl.shadowMap.type = THREE.PCFSoftShadowMap;
+  dScene.environment = new THREE.PMREMGenerator(dGl).fromScene(new RoomEnvironment(), .04).texture; dScene.environmentIntensity = .42;
+  const sun = new THREE.DirectionalLight('#fffdf9', 2.5), rim = new THREE.DirectionalLight('#f3f6ff', 1.1); sun.position.set(-2.6, 4, 3.2); rim.position.set(4, 1.5, -3); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = .012; sun.shadow.bias = -.0006; Object.assign(sun.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 2, far: 9 }); dScene.add(sun, rim);
+} catch { dGl = null; }
+$('d-hand').onchange = e => { location.hash = slug(HANDS.find(h => h.id === e.target.value)); };
+$('d-props').onclick = e => { const b = e.target.closest('button'); if (b) { stageDuo(duo.hand, b.dataset.p); $('d-props').querySelector('[data-p="' + duo.prop + '"]').focus({ preventScroll: true }); } };
+$('d-look').onclick = e => { const b = e.target.closest('button'); if (b) { [duo.yaw, duo.pitch] = b.dataset.a.split(',').map(Number); wakeDuo(); } };
+$('d-rate').onclick = e => { const b = e.target.closest('button'); if (b) { duo.speed = +b.dataset.s; for (const x of $('d-rate').querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); } };
+$('d-play').onclick = () => playDuo(!duo.on);
+$('d-at').addEventListener('input', e => { duo.t = +e.target.value; playDuo(false); wakeDuo(); });
+$('grip-body').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; stageDuo(HANDS.find(h => '#' + slug(h) === a.hash)); $('duel').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); $('d-play').focus({ preventScroll: true }); });
+{ let from = null; const c = $('d-canvas');
+  c.addEventListener('pointerdown', e => { if (from || e.button) return; from = { id: e.pointerId, x: e.clientX, y: e.clientY }; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', e => { if (from?.id !== e.pointerId) return; duo.yaw = wrap('yaw', duo.yaw + (e.clientX - from.x) * .45); duo.pitch = wrap('pitch', duo.pitch + (e.clientY - from.y) * .45); from.x = e.clientX; from.y = e.clientY; wakeDuo(); });
+  for (const x of ['pointerup', 'pointercancel']) c.addEventListener(x, e => { if (from?.id === e.pointerId) from = null; }); }
+new ResizeObserver(fitDuo).observe($('d-views'));
+// On a phone the timeline can be in sight while the views are not: then only the text and the timeline are updated.
+{ const sight = {}, o = new IntersectionObserver(es => { for (const e of es) sight[e.target.id] = e; const all = Object.values(sight); duo.seen = all.some(e => e.isIntersecting); duo.clear = all.some(e => e.intersectionRatio > .3); duo.show = !!sight['d-views']?.isIntersecting; wakeDuo(); }, { threshold: [0, .31] }); o.observe($('d-views')); o.observe($('d-time')); }
+{ const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); duo.near = true; stageDuo(); } }, { rootMargin: '500px' }); o.observe($('duel')); }
+
 /* ---------- start ---------- */
 const route = () => HANDS.find(h => '#' + slug(h) === location.hash);
 addEventListener('hashchange', () => { const h = route(); if (h && h !== hand) show(h); });
@@ -595,6 +768,7 @@ function start(s) {
   const p = {}; for (const [k] of AXES) if (Number.isFinite(s?.[k])) p[k] = wrap(k, s[k]);
   hand = route() || HANDS.find(h => h.id === s?.id) || hand;
   if (s?.q) saved = { id: s.id, q: s.q }; if (Number.isInteger(s?.finger)) finger = s.finger; setTab(['pose', 'joint', 'grasp'].includes(s?.tab) ? s.tab : 'follow'); if (tab === 'follow') { play(); if (calm.matches) loop = requestAnimationFrame(() => halt()); }
+  if (!window.GRASP?.[hand.id]) stageDuo(HANDS.find(h => h.id === 'wuji_wujihandv2') || HANDS.find(h => window.GRASP?.[h.id]));
   speak(); set(p); Object.assign(now, target); show(hand);
 }
 const hot = window.claude?.hot;

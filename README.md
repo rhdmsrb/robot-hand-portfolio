@@ -33,7 +33,7 @@ npm run thumbs
 
 ## Grasp test
 
-Compares the copied motion with closing by feel (class `Touch` in `grasp.py`). Runs from the files in this repository, no original URDFs needed. The full test takes about 30 minutes on 10 cores.
+Compares three ways to close: the copied motion, closing by feel (class `Touch` in `grasp.py`), and closing by feel with another try when the object is lost (class `Regrasp`). Runs from the files in this repository, no original URDFs needed. The full test takes about an hour on 10 cores.
 
 ```sh
 cd build/physics
@@ -41,11 +41,14 @@ python3 -m venv venv && venv/bin/pip install mujoco numpy
 node export.cjs in
 venv/bin/python grasp.py in out-copied.json          # --open for the control, --friction / --force to vary
 venv/bin/python grasp.py in out-feel.json --touch    # takes settings too, such as --touch '{"delay":3,"feel":0.3}'
-venv/bin/python grasp.py in out-replays.json --replays out-copied.json out-feel.json
-node pack.cjs out-copied.json out-feel.json out-replays.json
+venv/bin/python grasp.py in out-regrasp.json --regrasp
+venv/bin/python grasp.py in out-replays.json --replays out-copied.json out-feel.json out-regrasp.json
+node pack.cjs out-copied.json out-feel.json out-regrasp.json out-replays.json
 ```
 
-The controller was tuned on wuji_wujihandv2, ethz_orcahandv2, sharpa_wave, ruiyan_ryh2, wonik_allegrov5plus and brainco_revo2 (first 3 motions). The other 13 hands were run once, after the settings were fixed.
+Both controllers were tuned on wuji_wujihandv2, ethz_orcahandv2, sharpa_wave, ruiyan_ryh2, wonik_allegrov5plus and brainco_revo2 (first 3 motions). The other 13 hands were run after the settings were fixed.
+
+A try fails when the object moves more than 3 cm from where closing left it. Until 26 December 2026 it also failed when the object moved more than 6 cm while the hand closed. That counted objects as lost that were still in the hand, so older numbers are lower and favour closing by feel.
 
 ## Licenses
 

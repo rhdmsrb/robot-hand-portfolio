@@ -1,9 +1,10 @@
 """Grasp test in MuJoCo: does a retargeted human grasp actually hold an object?
 
 Each hand closes on an object from many start positions, driven by the joint angles that retarget.js
-gives for one human closing motion. Then gravity pulls from six sides, harder at each level.
+gives for one human closing motion. Then gravity pulls from six sides, harder at each level. A try fails when the
+object moves more than 3 cm from where closing left it. How far it moves while closing does not matter.
 
-  python grasp.py IN_DIR OUT.json [hand ...] [--open] [--friction 0.8] [--force 5] [--step 0.002] [--touch]
+  python grasp.py IN_DIR OUT.json [hand ...] [--open] [--friction 0.8] [--force 5] [--step 0.002] [--touch | --regrasp]
 """
 import json, sys, os, argparse, itertools
 from multiprocessing import Pool
@@ -111,7 +112,7 @@ class Touch:
             self.side[m.body(f'b{i}').id] = b['f'] if 'f' in b and b['f'] is not None else -1
         self.lo, self.hi = m.jnt_range[[m.joint(j).id for j in hand['vars']]].T
         self.fing = np.array([by[j]['f'] if by[j].get('f') is not None else -1 for j in hand['vars']])
-        self.r = path[0].copy(); self.k = 0.; self.grip = P['light']; self.next = 0.; self.past = []; self.on = False; self.first = 0.; self.held = np.zeros(n, bool)
+        self.r = path[0].copy(); self.k = 0.; self.grip = P['light']; self.next = 0.; self.past = []; self.on = False; self.first = 0.; self.held = np.zeros(n, bool); self.t0 = 0.
 
     def feel(self):
         """Contacts by finger (-1 is the palm): total force, mean point, slip speed and the joints that carry them."""
@@ -132,7 +133,7 @@ class Touch:
         d, P = self.d, self.p
         if d.time < self.next - 1e-9: return
         dt = P['rate']; self.next += dt; path = self.path; n = len(path) - 1; self.past.append(self.feel()); now = self.past[max(0, len(self.past) - 1 - P['delay'])]
-        k = min(n, d.time / 1.0 * n); at = lambda k: path[min(int(k), n - 1)] + (path[min(int(k), n - 1) + 1] - path[min(int(k), n - 1)]) * (k - min(int(k), n - 1))
+        t = d.time - self.t0; k = min(n, t / 1.0 * n); at = lambda k: path[min(int(k), n - 1)] + (path[min(int(k), n - 1) + 1] - path[min(int(k), n - 1)]) * (k - min(int(k), n - 1))
         go = at(k) - at(self.k); self.k = k
         hold = np.zeros(len(self.r), bool)
         for f, s in now.items():
@@ -140,8 +141,8 @@ class Touch:
         q = d.actuator_length.copy(); sides = (0 in now) + any(f > 0 for f in now) + (-1 in now)
         if not P['pose']: hold[:] = False
         self.r = np.where(hold & ~self.held, q, self.r); self.held = hold
-        if sides < 2: self.first = d.time
-        if sides > 1 and (d.time >= 1 or d.time > self.first + P['wait'] or set(self.fing) - {-1} <= set(now)): self.on = True
+        if sides < 2: self.first = t
+        if sides > 1 and (t >= 1 or t > self.first + P['wait'] or set(self.fing) - {-1} <= set(now)): self.on = True
         if not self.on: self.r = np.clip(np.where(hold, self.r, self.r + go), self.lo, self.hi)
         else:
             if now and max(s['slip'] for s in now.values()) > P['slip']: self.grip = min(FORCE, self.grip * (1 + P['grow'] * dt / .05))
@@ -150,37 +151,90 @@ class Touch:
         d.ctrl[:] = self.r
 
 
+class Regrasp(Touch):
+    """Touch, plus a second chance. A lost object usually lies on top of the closed fist, so closing again on the spot
+    misses again. When nothing is felt for `lost` seconds the hand backs off, opens, moves so that the place where it
+    last felt the object is where the motion closes, and closes again. In a power grasp it moves in until the palm touches.
+
+    It still knows only its own joints and what it touched. The arm is ideal: it moves the open hand without shaking."""
+    P = {**Touch.P, **dict(tries=3, lost=.15, clear=.05, reach=.06, side=.04, speed_arm=.15, reopen=6., deep=.03, aim=.1)}
+
+    def __init__(self, m, d, hand, path, move, **kw):
+        super().__init__(m, d, hand, path, **kw); self.pinch = move == 'pinch'; self.state = self.count = 0; self.none = self.sure = 0.; self.felt = None; self.arm = None; self.plan = []
+        keep = d.qpos.copy(); fs = {f['f']: f for f in hand['fingers']}; tip = lambda f: d.body(f"b{f['top']}").xpos + d.body(f"b{f['top']}").xmat.reshape(3, 3) @ f['tip']; best = None
+        mujoco.mj_kinematics(m, d); far = [f for f in hand['fingers'] if f['f']]; self.goal = np.mean([d.body(f"b{f['base']}").xpos for f in far], 0) + [0, self.p['aim'] * np.mean([f['L'] for f in far]), 0]
+        if self.pinch:  # where thumb and index finger meet
+            for row in path:
+                pose(m, d, hand, dict(zip(hand['vars'], row))); mujoco.mj_kinematics(m, d); a, b = tip(fs[0]), tip(fs[1]); w = np.linalg.norm(b - a)
+                if best is None or w < best: best = w; self.goal = (a + b) / 2
+        d.qpos[:] = keep; mujoco.mj_kinematics(m, d)
+
+    def ready(self): return self.state < 2 and (self.sure > .2 or self.count >= self.p['tries']) and self.d.time - self.t0 >= 1.3
+
+    def __call__(self):
+        d, P = self.d, self.p
+        if d.time < self.next - 1e-9: return
+        if self.state == 2: return self.recover()
+        self.arm = None; super().__call__(); now = self.past[max(0, len(self.past) - 1 - P['delay'])]; self.state = int(self.on)
+        if now:
+            F = sum(s['F'] for s in now.values()); w = sum(s['w'] for s in now.values()); self.felt = sum(s['w'] * s['x'] for s in now.values()) / w + P['deep'] * (.5 if self.pinch else 1) * F / max(np.linalg.norm(F), 1e-9) * (np.linalg.norm(F) > .3 * w)
+            self.none = 0.; self.sure += P['rate']
+        else: self.none += P['rate']; self.sure = 0.
+        if self.none > P['lost'] and d.time - self.t0 > 1 and self.count < P['tries'] and self.felt is not None:
+            by = np.clip(self.felt - self.goal, -P['side'], P['side']); self.state = 2; self.count += 1; self.gone = 0.
+            back = np.array([0, 0, -P['clear']])
+            self.plan = [('go', back), ('open',), ('go', by - back)] if self.pinch else [('go', back), ('open',), ('go', by * [1, 1, 0]), ('feel', P['clear'] + P['reach'])]
+
+    def recover(self):
+        """Hand movement is given as the speed of the hand; the simulation moves the object the other way."""
+        d, P = self.d, self.p; self.next += P['rate']; self.past.append(self.feel()); now = self.past[max(0, len(self.past) - 1 - P['delay'])]; step = self.plan[0]; self.arm = np.zeros(3); done = False
+        if step[0] == 'open':
+            s = P['reopen'] * P['rate']; self.r = self.r + np.clip(self.path[0] - self.r, -s, s); self.gone += P['rate']; done = np.abs(self.r - self.path[0]).max() < 1e-3 and np.abs(d.actuator_length - self.path[0]).max() < .1 or self.gone > .8
+        elif step[0] == 'go':
+            far = np.linalg.norm(step[1]); s = min(far, P['speed_arm'] * P['rate']); self.arm = step[1] / max(far, 1e-9) * s / P['rate']; self.plan[0] = ('go', step[1] * (1 - s / max(far, 1e-9))); done = far - s < 1e-6
+        else: self.arm = np.array([0, 0, P['speed_arm']]); self.plan[0] = ('feel', step[1] - P['speed_arm'] * P['rate']); done = bool(now) or step[1] <= 0
+        if done: self.plan.pop(0); self.arm = np.zeros(3)  # the hand stops, and so does the object seen from it
+        if not self.plan:
+            self.state = 0; self.t0 = d.time; self.k = self.first = self.none = self.sure = 0.; self.on = False; self.held[:] = False; self.grip = P['light']; self.r = self.path[0].copy(); self.felt = None
+        d.ctrl[:] = self.r
+
+
 def trial(m, d, hand, obj, path, pos, quat, still, record=None, touch=None, log=None):
     ob = m.body('object').id; adr = m.jnt_qposadr[m.body_jntadr[ob]]; vadr = m.jnt_dofadr[m.body_jntadr[ob]]; og = m.geom('object').id
     path = np.array(path); mujoco.mj_resetData(m, d); m.opt.gravity[:] = 0
     pose(m, d, hand, dict(zip(hand['vars'], path[0]))); d.qpos[adr:adr + 3] = pos; d.qpos[adr + 3:adr + 7] = quat; d.ctrl[:] = path[0]
-    feel = Touch(m, d, hand, path, **touch) if touch is not None and not still else None
+    feel = None if touch is None or still else Regrasp(m, d, hand, path, obj['move'], **{k: v for k, v in touch.items() if k != 'again'}) if touch.get('again') else Touch(m, d, hand, path, **touch)
     def grip():
         f = np.zeros(6); tot = 0
         for i in range(d.ncon):
             if og in (d.contact[i].geom1, d.contact[i].geom2): mujoco.mj_contactForce(m, d, i, f); tot += f[0]
         return tot
-    def run(sec, each=None):
+    moved = np.zeros(3)  # how far the hand itself has gone: the hand stays put here and the object moves the other way
+    def run(sec, each=None, until=None):
         for _ in range(int(sec / m.opt.timestep)):
             if each: each()
             if feel: feel()
             mujoco.mj_step(m, d)
-            if record is not None and len(record['t']) * (1 / 30) <= d.time: record['t'].append(d.time); record['q'].append(d.qpos.copy()); record['g'].append(m.opt.gravity.copy()); record['f'].append(grip())
+            if record is not None and len(record['t']) * (1 / 30) <= d.time: record['t'].append(d.time); record['q'].append(d.qpos.copy()); record['g'].append(m.opt.gravity.copy()); record['f'].append(grip()); record['s'].append(getattr(feel, 'state', int(getattr(feel, 'on', False)))); record['a'].append(moved.copy())
             if not np.isfinite(d.qpos).all() or np.abs(d.qvel).max() > 1e3: return False
+            if until and until(): break
         return True
     # Close for one second. Slow thick air keeps the free object from flying off at first touch.
     def close():
         k = 0 if still else min(1, d.time / 1.0) * (len(path) - 1); i = min(int(k), len(path) - 2)
         if not feel: d.ctrl[:] = path[i] + (path[i + 1] - path[i]) * (k - i)
         d.qfrc_applied[vadr:vadr + 3] = -obj['mass'] * 25 * d.qvel[vadr:vadr + 3]; d.qfrc_applied[vadr + 3:vadr + 6] = -obj['mass'] * 25 * 4e-4 * d.qvel[vadr + 3:vadr + 6]
+        arm = getattr(feel, 'arm', None)
+        if arm is not None: d.qvel[vadr:vadr + 3] = -arm; moved[:] += arm * m.opt.timestep
     if not run(1.3, close): return -1
+    if isinstance(feel, Regrasp) and not feel.ready() and not run(8, close, feel.ready): return -1  # as long as the hand needs
+    if isinstance(feel, Regrasp): feel.count = feel.p['tries']  # the pulls begin, so no more letting go
     d.qfrc_applied[:] = 0; home = d.qpos[adr:adr + 3].copy()
     squeeze = grip()
-    if log is not None: log.append([int(np.linalg.norm(home - pos) > .06 or squeeze == 0), round(float(squeeze), 2)])  # lost while closing, force on the object
+    if log is not None: log.append([int(squeeze == 0), round(float(squeeze), 2)])  # lost while closing, force on the object
     def drop(got):  # a replay shows the object fall for another moment
         if record is not None: m.opt.gravity[:] = m.opt.gravity if m.opt.gravity.any() else [0, 0, G]; run(.5)
         return got
-    if np.linalg.norm(home - pos) > .06: return drop(0)
     best = 0
     for level in LEVELS:
         for way in ((0, 0, -1), (0, 0, 1), (0, -1, 0), (0, 1, 0), (-1, 0, 0), (1, 0, 0)):
@@ -192,7 +246,7 @@ def trial(m, d, hand, obj, path, pos, quat, still, record=None, touch=None, log=
 
 
 def places(m, d, hand, obj, path):
-    """Start positions: a grid over the palm for power grasps, around the thumb-index gap for pinches."""
+    """Start positions: a grid over the palm for power grasps, around the thumb-index gap for pinches. None where the object does not fit."""
     ob = m.body('object').id; adr = m.jnt_qposadr[m.body_jntadr[ob]]; og = m.geom('object').id
     pose(m, d, hand, dict(zip(hand['vars'], path[0]))); mujoco.mj_kinematics(m, d)
     base = np.array([d.body(f"b{f['base']}").xpos for f in hand['fingers'] if f['f']]); L = np.mean([f['L'] for f in hand['fingers'] if f['f']]); out = []
@@ -203,7 +257,7 @@ def places(m, d, hand, obj, path):
         for y, x, gap in itertools.product(np.linspace(-.3, .3, 6), (-.008, .008), (.001, .012)):
             p = np.array([base[:, 0].mean() + x, base[:, 1].mean() + y * L, -.02])
             while hits(p, q) and p[2] < .2: p[2] += .002
-            if not hits(p + [0, 0, gap], q): out.append((p + [0, 0, gap], q))
+            out.append(None if hits(p + [0, 0, gap], q) else (p + [0, 0, gap], q))
     else:
         # Put the cube where thumb and index will meet: the point on the path where they are a cube apart.
         at = lambda f: (d.body(f"b{f['top']}").xpos + d.body(f"b{f['top']}").xmat.reshape(3, 3) @ f['tip']).copy()
@@ -216,7 +270,7 @@ def places(m, d, hand, obj, path):
         q = np.zeros(4); mujoco.mju_mat2Quat(q, np.stack([x, y, z], 1).flatten()); pose(m, d, hand, dict(zip(hand['vars'], path[0])))
         for i, j, k in itertools.product((-.008, 0, .008), (-.01, 0, .01), (-.004, .004)):
             p = (a + b) / 2 + i * x + j * y + k * z
-            if not hits(p, q): out.append((p, q))  # it must fit between the open fingers
+            out.append(None if hits(p, q) else (p, q))  # it must fit between the open fingers
     return out
 
 
@@ -232,31 +286,38 @@ def setup(file, name, friction, force, step, version):
 
 def job(a):
     file, name, friction, still, force, step, version, touch = a; hand, obj, path, m, d, spots = setup(file, name, friction, force, step, version)
-    log = []; got = [trial(m, d, hand, obj, path, p, q, still, None, touch, log) for p, q in spots]
+    log = []; got = [trial(m, d, hand, obj, path, *s, still, None, touch, log) if s else None for s in spots]
     return hand['id'], name, version, got, log
 
 
+WAYS = {'copied': None, 'feel': {}, 'regrasp': {'again': 1}}
+
+
 def replay(a):
-    """The same start closed as copied and by feel. Of all starts the two disagree on, in favour of feel, it takes one
-    that feel holds hardest and that lies most centrally; if there is none, one that both hold, or only the copy."""
-    file, name, copied, feel = a; score = {(int(v), i): (f >= 1) * (10 * (c < 1) + f) + (f < 1) * (c >= 1) * .5 for v in feel for i, (c, f) in enumerate(zip(copied[v], feel[v]))}
-    if not score or max(score.values()) <= 0: return json.load(open(file))['id'], name, None
-    top = [k for k in score if score[k] == max(score.values())]; v = max({k[0] for k in top}, key=lambda v: sum(k[0] == v for k in top)); hand, obj, path, m, d, spots = setup(file, name, .8, FORCE, .002, v)
-    mine = [i for w, i in top if w == v]; mid = np.mean([spots[i][0] for i in mine], 0); i = min(mine, key=lambda i: np.linalg.norm(spots[i][0] - mid)); out = {}
-    for key, touch in (('copied', None), ('feel', {})):
-        rec = dict(t=[], q=[], g=[], f=[]); got = trial(m, d, hand, obj, path, *spots[i], False, rec, touch); want = (copied if key == 'copied' else feel)[str(v)][i]
-        assert got == want, (hand['id'], name, key, got, want)
-        out[key] = dict(level=got, joints=[m.joint(j).name for j in range(m.njnt)][:-1], q=[[round(float(v), 4) for v in r] for r in rec['q']], g=[[round(float(v / G), 1) for v in r] for r in rec['g']], f=[round(float(v), 1) for v in rec['f']])
+    """One start closed in all three ways. It is chosen to show the difference, not a typical try: first a start that only
+    the regrasp holds, then one that the copy loses, then one that all hold, then any. Of equals, the hardest hold, then the most
+    central start. The map of all starts goes along with it."""
+    file, name, runs = a; keys = [(int(v), i) for v in runs['copied'] for i, g in enumerate(runs['copied'][v]) if g is not None]
+    if not keys: return json.load(open(file))['id'], name, None
+    def score(k):
+        c, f, r = (runs[w][str(k[0])][k[1]] for w in WAYS); return (r >= 1) * (300 * (c < 1 and f < 1) + 200 * (c < 1 <= f) + 100 * (c >= 1 and f >= 1) + r) + (r < 1) * (50 * (f >= 1) + 25 * (c >= 1))
+    top = max(map(score, keys)); keys = [k for k in keys if score(k) == top]; v = max({k[0] for k in keys}, key=lambda v: (sum(k[0] == v for k in keys), -v))
+    hand, obj, path, m, d, spots = setup(file, name, .8, FORCE, .002, v); mine = [i for w, i in keys if w == v]; mid = np.mean([spots[i][0] for i in mine], 0); i = min(mine, key=lambda i: np.linalg.norm(spots[i][0] - mid)); out = {}
+    for way, touch in WAYS.items():
+        rec = dict(t=[], q=[], g=[], f=[], s=[], a=[]); got = trial(m, d, hand, obj, path, *spots[i], False, rec, touch); want = runs[way][str(v)][i]
+        assert got == want, (hand['id'], name, way, got, want)
+        out[way] = dict(level=got, joints=[m.joint(j).name for j in range(m.njnt)][:-1], q=[[round(float(v), 4) for v in r] for r in rec['q']], g=[[round(float(v / G), 1) for v in r] for r in rec['g']], f=[round(float(v), 1) for v in rec['f']], s=rec['s'], a=[[round(float(v), 4) for v in r] for r in rec['a']])
+    out['test'] = dict(spots=[s and [round(float(v), 4) for v in s[0]] for s in spots], got={w: [runs[w][k] for k in sorted(runs[w], key=int)] for w in WAYS}, pick=[v, i])
     return hand['id'], name, out
 
 
-def share(v): return sum(g >= 1 for g in v) / len(v) if v else 0
+def share(v): v = [g for g in v if g is not None]; return sum(g >= 1 for g in v) / len(v) if v else 0
 
 
 def summary(runs):
     """held: share of all starts held, over all versions. best: the same for the hand's best version, which is
     chosen on every other start and scored on the rest, then the other way round."""
-    every = [g for v in runs.values() for g in v['got']]; fold = []
+    every = [g for v in runs.values() for g in v['got'] if g is not None]; fold = []
     for k in (0, 1):
         pick = max(runs, key=lambda v: share(runs[v]['got'][k::2])); fold.append(share(runs[pick]['got'][1 - k::2]))
     return dict(held=round(share(every), 3), best=round(sum(fold) / 2, 3), of=len(every), level=max(every, default=0), bad=sum(g < 0 for g in every), versions=[round(share(runs[v]['got']), 3) for v in sorted(runs)], lost=round(float(np.mean([l[0] for v in runs.values() for l in v['log']] or [0])), 3), squeeze=round(float(np.median([l[1] for v in runs.values() for l in v['log'] if not l[0]] or [0])), 1), got={v: runs[v]['got'] for v in sorted(runs)})
@@ -273,11 +334,11 @@ def build_with(hand, obj, friction, pairs, force=FORCE, step=.002):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('hands', nargs='*'); ap.add_argument('--open', action='store_true'); ap.add_argument('--friction', type=float, default=.8); ap.add_argument('--force', type=float, default=5); ap.add_argument('--step', type=float, default=.002); ap.add_argument('--versions', type=int, default=12); ap.add_argument('--touch', nargs='?', const='{}', help='close by feel; optional JSON overrides Touch.P'); ap.add_argument('--replays', nargs=2, metavar=('COPIED.json', 'FEEL.json'), help='record replays for two finished runs'); o = ap.parse_args(); touch = json.loads(o.touch) if o.touch else None
-    if o.replays:  # OUT.json gets one pair of replays per hand and object
-        c, f = (json.load(open(p)) for p in o.replays); out = {}
+    ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('hands', nargs='*'); ap.add_argument('--open', action='store_true'); ap.add_argument('--friction', type=float, default=.8); ap.add_argument('--force', type=float, default=5); ap.add_argument('--step', type=float, default=.002); ap.add_argument('--versions', type=int, default=12); ap.add_argument('--touch', nargs='?', const='{}', help='close by feel; optional JSON overrides Touch.P'); ap.add_argument('--regrasp', nargs='?', const='{}', help='the same, and try again when the object is lost; optional JSON overrides Regrasp.P'); ap.add_argument('--replays', nargs=3, metavar=('COPIED.json', 'FEEL.json', 'REGRASP.json'), help='record replays for three finished runs'); o = ap.parse_args(); touch = {**json.loads(o.regrasp), 'again': 1} if o.regrasp else json.loads(o.touch) if o.touch else None
+    if o.replays:  # OUT.json gets three replays per hand and object
+        runs = dict(zip(WAYS, (json.load(open(p)) for p in o.replays))); out = {}
         with Pool() as pool:
-            for h, n, r in pool.imap_unordered(replay, [(os.path.join(o.src, h + '.json'), n, c[h][n]['got'], f[h][n]['got']) for h in f for n in OBJECTS]): out.setdefault(h, {})[n] = r
+            for h, n, r in pool.imap_unordered(replay, [(os.path.join(o.src, h + '.json'), n, {w: runs[w][h][n]['got'] for w in WAYS}) for h in runs['copied'] for n in OBJECTS]): out.setdefault(h, {})[n] = r
         json.dump(out, open(o.out, 'w'), separators=(',', ':')); sys.exit()
     ids = o.hands or sorted(f[:-5] for f in os.listdir(o.src) if f.endswith('.json'))
     raw = {}

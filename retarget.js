@@ -59,7 +59,7 @@
       const hidden = ease((Math.abs(h.R[1][2]) - .78) / .17), k = 1 - .92 * hidden;
       if (held && k < 1) {
         h.f = h.f.map((a, i) => { const b = held.f[i], mix = (u, v) => u.map((c, n) => c + (v[n] - c) * k); return digit(mix(b.bend, a.bend), b.seg.map((v, n) => unit(mix(v, a.seg[n]))), a.size); });
-        h.pinch = h.pinch.map((v, i) => held.pinch[i] + (v - held.pinch[i]) * k);
+        h.pinch = h.pinch.map((v, i) => held.pinch[i] + (v - held.pinch[i]) * k); h.over = h.over.map((v, i) => held.over[i] + (v - held.over[i]) * k);
       }
       if (back || !pose) level = steady(1, .5, 5);
       held = h; pose = follow(h.R, pose);
@@ -84,7 +84,12 @@
       if (world && n) {
         // Rebuild the finger as three hinges in one plane, which also drops the tracker's sideways noise.
         const w = bends(segs(world, c, intoW)), curl = fold[n];
-        bend = bend.map((v, k) => { const a = clamp((1 - curl) * v / DEG + curl * stretch(w[k] / DEG, RANGE[k], FULL[k]), k ? 0 : -25, FULL[k] + 8); return (a + .75 * shut[n] * (FULL[k] - a)) * DEG; });
+        // The little finger hides in a fist and reads up to 20 degrees too open. So next to a shut ring finger it closes by that much more.
+        const more = n === 4 ? 20 * ease((total[n] - 80) / 60) * shut[3] : 0;
+        bend = bend.map((v, k) => {
+          let a = clamp((1 - curl) * v / DEG + curl * stretch(w[k] / DEG, RANGE[k], FULL[k]), k ? 0 : -25, FULL[k] + 8); a += .75 * shut[n] * (FULL[k] - a);
+          return Math.max(a, Math.min(FULL[k], a + more * [.4, .4, .2][k])) * DEG;
+        });
         const side = Math.asin(clamp(s[0][0], -.5, .5)) * (1 - .9 * curl); let t = 0;
         bend.forEach((b, k) => { t += b; s[k] = [Math.sin(side), Math.cos(side) * Math.cos(t), Math.cos(side) * Math.sin(t)]; });
       }
@@ -97,7 +102,9 @@
       if (!i) return 0; const gap = Math.min(len(sub(p[4], p[c[3]])), sure ? len(sub(world[4], world[c[3]])) : 1), near = clamp((.034 - gap) / .018, 0, 1), curl = (f[i].bend[0] + f[i].bend[1]) / DEG;
       return near * clamp((165 - curl) / 30, 0, 1);
     });
-    return { R, f, pinch };
+    // Where the thumb tip is from the index and middle knuckles, in lengths of those fingers.
+    const [q, see] = world && sure ? [world, intoW] : [p, into], long = c => [1, 2, 3].reduce((s, k) => s + len(sub(q[c[k]], q[c[k - 1]])), 0), over = mul(see(sub(q[4], mul(add(q[5], q[9]), .5))), 2 / (long(CHAIN[1]) + long(CHAIN[2])));
+    return { R, f, pinch, over };
   }
   // Yaw, pitch, roll in degrees, matching the sliders (order YXZ, roll measured clockwise).
   function euler(R) {
@@ -124,7 +131,8 @@
   }
 
   /* ---------- robot side ---------- */
-  function rig(data, raw) {
+  // tuck: in a fist, lay the thumb over the robot's own fingers. It helps some hands and spoils others, so it is a choice per hand.
+  function rig(data, raw, { tuck: tucks = false } = {}) {
     const N = data.nodes, name = {}; N.forEach((n, i) => { if (n.j) name[n.j] = i; });
     const p0 = N.map(n => n.xyz || [0, 0, 0]), q0 = N.map(n => n.xyz ? rpy(n.rpy) : [0, 0, 0, 1]), ax = N.map(n => n.j ? unit(n.a) : null);
     const P = [], Q = [], rest = {}; N.forEach(n => { if (n.j && !n.mimic) rest[n.j] = n.rest; });
@@ -164,6 +172,7 @@
       fingers.push({ f, bones, base, top, tip, last, L, long: len(sub(at, P[last])) / L > .42 });
     }
     const vars = N.filter(n => n.l && n.f < 5 && fingers.some(g => g.f === n.f));
+    const baseOf = g => g.from ? add(P[g.base], turn(Q[g.base], g.from)) : P[g.base];
     const tipOf = g => add(P[g.top], turn(Q[g.top], g.tip));
 
     const REACH = root.W?.[0] ?? .6, SHAPE = root.W?.[1] ?? .5;
@@ -188,15 +197,19 @@
     // On many hands the joints sit off the finger's centre line. So for fingers, a bone's direction is the
     // line of the whole finger when straight, carried along by that bone.
     { const q = { ...rest }; for (const n of vars) if (n.f && n.lo <= 0 && n.hi >= 0) q[n.j] = 0; fk(q);
-      for (const g of fingers) if (g.f) { const v = sub(tipOf(g), P[g.base]), d = unit(v); g.S = len(v); if (g.S > .8 * g.L) g.L = g.S; g.axis = g.bones.map(b => turn([-Q[b][0], -Q[b][1], -Q[b][2], Q[b][3]], d)); } }
+      for (const g of fingers) if (g.f) {
+        // A joint may sit beside the finger (LEAP Hand: 1.6 cm). That sideways step runs along the bend axis and is no lean of
+        // the finger, so the finger is measured from the point on the axis that lies on its centre line.
+        const a = ax[g.base], to = sub(tipOf(g), P[g.base]), A = turn(Q[g.base], a), off = dot(to, A); g.from = mul(a, off); g.off = off;
+        const v = sub(to, mul(A, off)), d = unit(v); g.S = len(v); if (g.S > .8 * g.L) g.L = g.S; g.axis = g.bones.map(b => turn([-Q[b][0], -Q[b][1], -Q[b][2], Q[b][3]], d)); } }
     const dirs = (g, tip) => g.bones.map((b, i) => g.axis ? turn(Q[b], g.axis[i]) : unit(sub(i + 1 < g.bones.length ? P[g.bones[i + 1]] : tip, P[b])));
     function residual(x, h, prev, out) {
       const q = { ...rest }; vars.forEach((n, i) => q[n.j] = x[i]); fk(q);
       const tips = {}; let k = 0; for (const g of fingers) tips[g.f] = tipOf(g);
       const most = Math.max(...h.pinch);
       for (const g of fingers) {
-        const t = h.f[g.f], w = 1 - .88 * (g.f ? h.pinch[g.f] : most), r = mul(sub(tips[g.f], P[g.base]), 1 / g.L), d = dirs(g, tips[g.f]), want = aim(g, t);
-        for (let c = 0; c < 3; c++) { out[k++] = REACH * w * (r[c] - t.reach[c]); for (let b = 0; b < d.length; b++) out[k++] = SHAPE * w * (d[b][c] - want[b][c]); }
+        const t = h.f[g.f], w = 1 - .88 * (g.f ? h.pinch[g.f] : most), r = mul(sub(tips[g.f], baseOf(g)), 1 / g.L), d = dirs(g, tips[g.f]), want = aim(g, t), loose = t.loose || 0;
+        for (let c = 0; c < 3; c++) { out[k++] = REACH * w * (1 + 2 * loose) * (r[c] - t.reach[c]); for (let b = 0; b < d.length; b++) out[k++] = SHAPE * w * (1 - .9 * loose) * (d[b][c] - want[b][c]); }
         if (g.f) { const s = tips[0] ? 1.6 * h.pinch[g.f] / g.L : 0; for (let c = 0; c < 3; c++) out[k++] = s ? s * (tips[0][c] - tips[g.f][c]) : 0; }
       }
       // Staying near the last pose matters most for the thumb: several poses reach the same point, and it would hop between them. A pinch loosens this, so the tips can still meet.
@@ -204,9 +217,30 @@
       return out;
     }
     const cost = r => { let s = 0; for (const v of r) s += v * v; return s; };
-    let state = null, lam = 1e-3;
+    // A thumb can fit the same fist in two far-apart ways, and small steps from the last pose never leave the worse one.
+    // So 500 poses spread over its range are kept, and when one fits clearly better for a few frames the thumb heads there.
+    const thumb = tucks && fingers.find(g => !g.f), own = vars.map((v, i) => i).filter(i => !vars[i].f), PRIME = [2, 3, 5, 7, 11, 13], poses = [];
+    const look = x => { const q = { ...rest }; own.forEach((i, k) => q[vars[i].j] = x[k]); fk(q); const tip = tipOf(thumb); return { x, parts: [mul(sub(tip, baseOf(thumb)), 1 / thumb.L), ...dirs(thumb, tip)] }; };
+    const misfit = (s, goal, loose = 0) => { let c = 0; s.parts.forEach((v, n) => { const d = sub(v, goal[n]); c += (n ? SHAPE * (1 - .9 * loose) : REACH * (1 + 2 * loose)) ** 2 * dot(d, d); }); return c; };
+    const part = (n, b) => { let r = 0, f = 1; for (; n; n = Math.floor(n / b)) r += (f /= b) * (n % b); return r; };
+    if (thumb) for (let n = 1; n <= 500; n++) poses.push(look(own.map((i, k) => vars[i].lo + part(n, PRIME[k]) * (vars[i].hi - vars[i].lo))));
+    // In a fist the thumb lies over the fingers. Robot thumbs start elsewhere and differ in length, so there the thumb aims for the
+    // same place over the robot's own index and middle fingers, a little further out, and its own direction counts less.
+    fk(rest); const near = fingers.filter(g => g.f === 1 || g.f === 2), mean = v => mul(v.reduce(add), 1 / v.length), root0 = thumb && baseOf(thumb), knuckle = near.length && mean(near.map(baseOf)), long = near.reduce((s, g) => s + g.L, 0) / near.length;
+    const tuck = h => {
+      const k = near.length && thumb ? ease((Math.min(...[1, 2, 3, 4].map(f => h.f[f].bend[0] + h.f[f].bend[1])) - 1.2) / .7) * clamp(1 - 3 * Math.max(...h.pinch), 0, 1) : 0; if (!k) return h;
+      const t = h.f[0], to = mul(sub(add(add(knuckle, mul(h.over, long)), [0, 0, .2 * long]), root0), 1 / thumb.L); return { ...h, f: [{ ...t, loose: k, reach: add(mul(t.reach, 1 - k), mul(to, k)) }, ...h.f.slice(1)] };
+    };
+    const fist = h => Math.max(...h.pinch) < .3 && [1, 2, 3, 4].every(f => h.f[f].bend[0] + h.f[f].bend[1] > 1.9);
+    let state = null, lam = 1e-3, better = 0;
     function solve(h, rounds = 4) {
-      const n = vars.length, prev = state || vars.map(v => v.rest); let x = prev.slice(), r, e; h = { ...h, guess: guess(h) };
+      h = tuck(h); const n = vars.length, prev = state ? state.slice() : vars.map(v => v.rest);
+      if (thumb && fist(h)) {
+        const goal = [h.f[0].reach, ...aim(thumb, h.f[0])]; let best = null, c = .85 * misfit(look(own.map(i => prev[i])), goal, h.f[0].loose);
+        for (const s of poses) { const e = misfit(s, goal, h.f[0].loose); if (e < c) { c = e; best = s; } }
+        better = best ? better + 1 : 0; if (better > 3) own.forEach((i, k) => prev[i] = best.x[k]);
+      }
+      let x = prev.slice(), r, e; h = { ...h, guess: guess(h) };
       r = residual(x, h, prev, []); e = cost(r);
       { const y = x.map((v, i) => curls[i] ? h.guess[i] : v), b = residual(y, h, prev, []), c = cost(b); if (c < e) { x = y; r = b; e = c; } }
       for (let it = 0; it < rounds; it++) {
@@ -229,7 +263,7 @@
     // How far each fingertip direction is off, in degrees, and the pinch gap over finger length.
     function measure(q, h) {
       fk({ ...rest, ...q }); const tips = {}; for (const g of fingers) tips[g.f] = tipOf(g);
-      return fingers.map(g => ({ f: g.f, deg: Math.acos(clamp(dot(unit(sub(tips[g.f], P[g.base])), unit(h.f[g.f].reach)), -1, 1)) * 180 / Math.PI, off: len(sub(mul(sub(tips[g.f], P[g.base]), 1 / g.L), h.f[g.f].reach)), gap: g.f && tips[0] ? len(sub(tips[0], tips[g.f])) : null, L: g.L }));
+      return fingers.map(g => ({ f: g.f, deg: Math.acos(clamp(dot(unit(sub(tips[g.f], baseOf(g))), unit(h.f[g.f].reach)), -1, 1)) * 180 / Math.PI, off: len(sub(mul(sub(tips[g.f], baseOf(g)), 1 / g.L), h.f[g.f].reach)), gap: g.f && tips[0] ? len(sub(tips[0], tips[g.f])) : null, L: g.L }));
     }
     // Mean angle in degrees between each finger's bones and the human ones.
     function shape(q, h) {
