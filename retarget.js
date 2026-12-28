@@ -237,7 +237,25 @@
     };
     const fist = h => Math.max(...h.pinch) < .3 && [1, 2, 3, 4].every(f => h.f[f].bend[0] + h.f[f].bend[1] > 1.9);
     let state = null, lam = 1e-3, better = 0;
-    function solve(h, rounds = 4) {
+    // While a hand shuts or opens, a fingertip passes the thumb and reads as a pinch. So with the ring and little finger folded, no pinch
+    // may begin while those two or the finger itself still move; one that is already held stays. Folding is compared over the last 0.4 s.
+    let past = [], held = null, rested = [];
+    const passing = (h, ms) => {
+      const b = [1, 2, 3, 4].map(f => h.f[f].bend[0] + h.f[f].bend[1]), c = [(b[2] + b[3]) / 2, ...b]; if (past.length && ms - past[past.length - 1][0] > 400) { past = []; held = null; }
+      past.push([ms, c]); while (ms - past[0][0] > 400) past.shift();
+      const now = past.filter(p => ms - p[0] <= 200), old = past.filter(p => ms - p[0] > 200), then = past.find(p => ms - p[0] <= 140)[1];
+      const block = c.map((v, k) => {
+        const avg = a => a.reduce((s, p) => s + p[1][k], 0) / a.length, moved = old.length ? Math.abs(avg(now) - avg(old)) : 0;
+        // A quick move that has clearly ended lets go at once.
+        rested[k] = moved > .3 && Math.abs(v - then[k]) < .2 * moved ? (rested[k] || 0) + 1 : 0;
+        return rested[k] > 2 ? 0 : ease((moved - .025) / .025) * ease((c[0] - 1) / .4);
+      });
+      // A finger bent much less than those two is not passing by with them, so then only its own movement counts.
+      held = h.pinch.map((v, i) => held && i ? Math.min(v, held[i] + 1 - Math.max(block[i], block[0] * (1 - ease((Math.abs(c[i] - c[0]) - .6) / .3)))) : v); return { ...h, pinch: held };
+    };
+    // ms: the time of this frame, needed only for a hand with a thumb rest pose.
+    function solve(h, rounds = 4, ms) {
+      if (lay && ms != null) h = passing(h, ms);
       h = tuck(h); const n = vars.length, prev = state ? state.slice() : vars.map(v => v.rest);
       if (thumb && !lay && fist(h)) {
         const goal = [h.f[0].reach, ...aim(thumb, h.f[0])]; let best = null, c = .85 * misfit(look(own.map(i => prev[i])), goal, h.f[0].loose);
@@ -274,7 +292,7 @@
       fk({ ...rest, ...q });
       return fingers.map(g => { const d = dirs(g, tipOf(g)), w = aim(g, h.f[g.f]); return { f: g.f, deg: d.reduce((s, v, i) => s + Math.acos(clamp(dot(v, w[i]), -1, 1)) / DEG, 0) / d.length }; });
     }
-    return { solve, measure, shape, fingers, vars, reset: () => { state = null; } };
+    return { solve, measure, shape, fingers, vars, reset: () => { state = null; past = []; held = null; } };
   }
 
   /* ---------- scripted hand, for visitors without a camera ---------- */

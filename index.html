@@ -365,7 +365,7 @@ function follow(now2) {
     if (lost > 11) say('Following your hand. Video stays on this device.'); lost = 0;
   }
   if (!shown) return; const h = mode === 'cam' ? p : RETARGET.features(p);
-  const q = shown.rig.solve(h); Object.assign(tq, mode === 'cam' ? (shown.steady ??= RETARGET.steady())(q, performance.now()) : q);
+  const q = shown.rig.solve(h, 4, performance.now()); Object.assign(tq, mode === 'cam' ? (shown.steady ??= RETARGET.steady())(q, performance.now()) : q);
   // The robots are right hands. In a mirror a right hand looks like a left one, so the model is mirrored too.
   const e = h.pose || RETARGET.euler(h.R); flip = mode === 'cam' && p.right ? -1 : 1;
   if (moving && h.place) put(h.place);
