@@ -132,6 +132,7 @@
 
   /* ---------- robot side ---------- */
   // tuck: in a fist, lay the thumb over the robot's own fingers. It helps some hands and spoils others, so it is a choice per hand.
+  // A hand whose thumb cannot lie flat over its shut fingers gives thumb joint angles instead, { joint: radians }, for the thumb to rest at.
   function rig(data, raw, { tuck: tucks = false } = {}) {
     const N = data.nodes, name = {}; N.forEach((n, i) => { if (n.j) name[n.j] = i; });
     const p0 = N.map(n => n.xyz || [0, 0, 0]), q0 = N.map(n => n.xyz ? rpy(n.rpy) : [0, 0, 0, 1]), ax = N.map(n => n.j ? unit(n.a) : null);
@@ -208,34 +209,37 @@
       const tips = {}; let k = 0; for (const g of fingers) tips[g.f] = tipOf(g);
       const most = Math.max(...h.pinch);
       for (const g of fingers) {
-        const t = h.f[g.f], w = 1 - .88 * (g.f ? h.pinch[g.f] : most), r = mul(sub(tips[g.f], baseOf(g)), 1 / g.L), d = dirs(g, tips[g.f]), want = aim(g, t), loose = t.loose || 0;
+        const t = h.f[g.f], w = (1 - .88 * (g.f ? h.pinch[g.f] : most)) * (1 - (t.laid || 0)), r = mul(sub(tips[g.f], baseOf(g)), 1 / g.L), d = dirs(g, tips[g.f]), want = aim(g, t), loose = t.loose || 0;
         for (let c = 0; c < 3; c++) { out[k++] = REACH * w * (1 + 2 * loose) * (r[c] - t.reach[c]); for (let b = 0; b < d.length; b++) out[k++] = SHAPE * w * (1 - .9 * loose) * (d[b][c] - want[b][c]); }
         if (g.f) { const s = tips[0] ? 1.6 * h.pinch[g.f] / g.L : 0; for (let c = 0; c < 3; c++) out[k++] = s ? s * (tips[0][c] - tips[g.f][c]) : 0; }
       }
       // Staying near the last pose matters most for the thumb: several poses reach the same point, and it would hop between them. A pinch loosens this, so the tips can still meet.
       for (let i = 0; i < x.length; i++) { out[k++] = (curls[i] ? .06 : .03) * (x[i] - h.guess[i]); out[k++] = (vars[i].f ? .5 - .3 * most : 1 - .75 * most) * (x[i] - prev[i]); }
+      if (lay) for (const i of own) out[k++] = 1.5 * (h.f[0].laid || 0) * (x[i] - lay[vars[i].j]);
       return out;
     }
     const cost = r => { let s = 0; for (const v of r) s += v * v; return s; };
     // A thumb can fit the same fist in two far-apart ways, and small steps from the last pose never leave the worse one.
     // So 500 poses spread over its range are kept, and when one fits clearly better for a few frames the thumb heads there.
-    const thumb = tucks && fingers.find(g => !g.f), own = vars.map((v, i) => i).filter(i => !vars[i].f), PRIME = [2, 3, 5, 7, 11, 13], poses = [];
+    const lay = typeof tucks === 'object' && tucks, thumb = tucks && fingers.find(g => !g.f), own = vars.map((v, i) => i).filter(i => !vars[i].f), PRIME = [2, 3, 5, 7, 11, 13], poses = [];
     const look = x => { const q = { ...rest }; own.forEach((i, k) => q[vars[i].j] = x[k]); fk(q); const tip = tipOf(thumb); return { x, parts: [mul(sub(tip, baseOf(thumb)), 1 / thumb.L), ...dirs(thumb, tip)] }; };
     const misfit = (s, goal, loose = 0) => { let c = 0; s.parts.forEach((v, n) => { const d = sub(v, goal[n]); c += (n ? SHAPE * (1 - .9 * loose) : REACH * (1 + 2 * loose)) ** 2 * dot(d, d); }); return c; };
     const part = (n, b) => { let r = 0, f = 1; for (; n; n = Math.floor(n / b)) r += (f /= b) * (n % b); return r; };
-    if (thumb) for (let n = 1; n <= 500; n++) poses.push(look(own.map((i, k) => vars[i].lo + part(n, PRIME[k]) * (vars[i].hi - vars[i].lo))));
+    if (thumb && !lay) for (let n = 1; n <= 500; n++) poses.push(look(own.map((i, k) => vars[i].lo + part(n, PRIME[k]) * (vars[i].hi - vars[i].lo))));
     // In a fist the thumb lies over the fingers. Robot thumbs start elsewhere and differ in length, so there the thumb aims for the
     // same place over the robot's own index and middle fingers, a little further out, and its own direction counts less.
     fk(rest); const near = fingers.filter(g => g.f === 1 || g.f === 2), mean = v => mul(v.reduce(add), 1 / v.length), root0 = thumb && baseOf(thumb), knuckle = near.length && mean(near.map(baseOf)), long = near.reduce((s, g) => s + g.L, 0) / near.length;
     const tuck = h => {
-      const k = near.length && thumb ? ease((Math.min(...[1, 2, 3, 4].map(f => h.f[f].bend[0] + h.f[f].bend[1])) - 1.2) / .7) * clamp(1 - 3 * Math.max(...h.pinch), 0, 1) : 0; if (!k) return h;
+      const shut = near.length && thumb ? ease((Math.min(...(lay ? [3, 4] : [1, 2, 3, 4]).map(f => h.f[f].bend[0] + h.f[f].bend[1])) - 1.2) / .7) : 0, free = clamp(1 - 3 * Math.max(...h.pinch), 0, 1), k = shut * free; if (!(lay ? shut : k)) return h;
+      // Also with the index or middle finger still up. Only while the human thumb rests on the fist: held up or out to the side, it is followed as usual.
+      if (lay) return { ...h, shut, f: [{ ...h.f[0], laid: k * (1 - ease(Math.max(h.over[0] - .25, h.over[1] - .05) / .3)) }, ...h.f.slice(1)] };
       const t = h.f[0], to = mul(sub(add(add(knuckle, mul(h.over, long)), [0, 0, .2 * long]), root0), 1 / thumb.L); return { ...h, f: [{ ...t, loose: k, reach: add(mul(t.reach, 1 - k), mul(to, k)) }, ...h.f.slice(1)] };
     };
     const fist = h => Math.max(...h.pinch) < .3 && [1, 2, 3, 4].every(f => h.f[f].bend[0] + h.f[f].bend[1] > 1.9);
     let state = null, lam = 1e-3, better = 0;
     function solve(h, rounds = 4) {
       h = tuck(h); const n = vars.length, prev = state ? state.slice() : vars.map(v => v.rest);
-      if (thumb && fist(h)) {
+      if (thumb && !lay && fist(h)) {
         const goal = [h.f[0].reach, ...aim(thumb, h.f[0])]; let best = null, c = .85 * misfit(look(own.map(i => prev[i])), goal, h.f[0].loose);
         for (const s of poses) { const e = misfit(s, goal, h.f[0].loose); if (e < c) { c = e; best = s; } }
         better = best ? better + 1 : 0; if (better > 3) own.forEach((i, k) => prev[i] = best.x[k]);
@@ -256,8 +260,8 @@
         const b = residual(y, h, prev, []), c = cost(b);
         if (c < e) { const gain = e - c; x = y; r = b; e = c; lam = Math.max(1e-4, lam / 4); if (gain < 1e-7) break; } else lam = Math.min(10, lam * 6);
       }
-      // No joint may jump: at most 0.3 rad per solve.
-      if (state) x = x.map((v, i) => clamp(v, state[i] - .3, state[i] + .3));
+      // No joint may jump: at most 0.3 rad per solve. A closing hand passes through what looks like a pinch, so a thumb with a place to rest moves slower then.
+      if (state) x = x.map((v, i) => { const most = lay && !vars[i].f ? .3 - .2 * (h.shut || 0) : .3; return clamp(v, state[i] - most, state[i] + most); });
       state = x; return Object.fromEntries(vars.map((v, i) => [v.j, x[i]]));
     }
     // How far each fingertip direction is off, in degrees, and the pinch gap over finger length.

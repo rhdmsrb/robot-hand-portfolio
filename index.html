@@ -499,7 +499,8 @@ function frameCam(r) {
 // One studio finish for all: keep each part's lightness, mute the CAD colours.
 const finish = c => { const l = c[0] * .3 + c[1] * .59 + c[2] * .11; return c.map(v => .1 + .76 * (l + (v - l) * .05)); };
 // Hands whose thumb settled in a different place each time, or stuck out of the fist. The rest look better without it.
-const TUCK = new Set(['ruiyan_ryh2', 'ruiyan_ryh5', 'robotera_xhand1', 'inspire_rh56f1', 'brainco_revo2', 'ethz_orcahandv2', 'agibot_omnihandpro', 'psyonic_abilityhand']);
+// The RY-H2 thumb has two joints and cannot lie flat over shut fingers, so in a fist it rests beside the index finger (radians).
+const REST = { ruiyan_ryh2: { FY11: .7, FY12: .87 } }, TUCK = new Set(['ruiyan_ryh5', 'robotera_xhand1', 'inspire_rh56f1', 'brainco_revo2', 'ethz_orcahandv2', 'agibot_omnihandpro', 'psyonic_abilityhand']);
 function build(data, id) {
   const raw = Uint8Array.from(atob(data.bin), c => c.charCodeAt(0)).buffer;
   const geo = data.meshes.map(m => {
@@ -557,7 +558,7 @@ function build(data, id) {
     if (arrow.visible) { const level = Math.max(...g.map(Math.abs)); arrow.position.copy(held.position); arrow.setDirection(new THREE.Vector3(...g).normalize()); arrow.setLength(.085 + .02 * Math.log2(level), .022, .016); }
     return held;
   };
-  return { hold, root: holder, rig: RETARGET.rig(data, raw, { tuck: TUCK.has(id) }), nodes: data.nodes, apply, rest, pick, free: () => { geo.forEach(g => g.dispose()); Object.values(mats).forEach(m => m.dispose()); } };
+  return { hold, root: holder, rig: RETARGET.rig(data, raw, { tuck: REST[id] || TUCK.has(id) }), nodes: data.nodes, apply, rest, pick, free: () => { geo.forEach(g => g.dispose()); Object.values(mats).forEach(m => m.dispose()); } };
 }
 
 const markGeo = new THREE.TorusGeometry(.13, .0045, 8, 64);
