@@ -1,0 +1,21 @@
+{
+  "agibot_omnihandpro": {"held":{"copied":0.373,"feel":0.4,"same_spot":0.405,"reopen_in_place":0.446,"regrasp":0.497},"error":{"fingers":{"power":11,"pinch":11.8},"thumb":{"power":28.6,"pinch":23.1}}},
+  "wonik_allegrov5plus": {"held":{"copied":0.861,"feel":0.855,"same_spot":0.859,"reopen_in_place":0.857,"regrasp":0.865},"error":{"fingers":{"power":8,"pinch":8.3},"thumb":{"power":27.9,"pinch":28}}},
+  "brainco_revo2": {"held":{"copied":0.355,"feel":0.337,"same_spot":0.339,"reopen_in_place":0.347,"regrasp":0.474},"error":{"fingers":{"power":14,"pinch":16},"thumb":{"power":26.7,"pinch":26.8}}},
+  "inspire_rh56f1": {"held":{"copied":0.413,"feel":0.43,"same_spot":0.43,"reopen_in_place":0.432,"regrasp":0.559},"error":{"fingers":{"power":16.8,"pinch":14.8},"thumb":{"power":25.3,"pinch":21.3}}},
+  "cmu_leaphandv1": {"held":{"copied":0.892,"feel":0.822,"same_spot":0.891,"reopen_in_place":0.886,"regrasp":0.903},"error":{"fingers":{"power":9.1,"pinch":9.4},"thumb":{"power":32,"pinch":32.6}}},
+  "linkerbot_l20": {"held":{"copied":0.731,"feel":0.762,"same_spot":0.77,"reopen_in_place":0.781,"regrasp":0.82},"error":{"fingers":{"power":7.6,"pinch":7.8},"thumb":{"power":18.8,"pinch":22.6}}},
+  "ethz_orcahandv1": {"held":{"copied":0.566,"feel":0.565,"same_spot":0.565,"reopen_in_place":0.589,"regrasp":0.715},"error":{"fingers":{"power":7.3,"pinch":7.5},"thumb":{"power":22.9,"pinch":20.8}}},
+  "psyonic_abilityhand": {"held":{"copied":0.425,"feel":0.533,"same_spot":0.533,"reopen_in_place":0.541,"regrasp":0.625},"error":{"fingers":{"power":10.8,"pinch":9},"thumb":{"power":20.8,"pinch":18.5}}},
+  "robotis_hx5d20": {"held":{"copied":0.803,"feel":0.791,"same_spot":0.819,"reopen_in_place":0.804,"regrasp":0.826},"error":{"fingers":{"power":10.2,"pinch":8.5},"thumb":{"power":24.1,"pinch":27.9}}},
+  "sharpa_wave": {"held":{"copied":0.637,"feel":0.717,"same_spot":0.716,"reopen_in_place":0.717,"regrasp":0.794},"error":{"fingers":{"power":5.2,"pinch":4.5},"thumb":{"power":14.8,"pinch":14.7}}},
+  "wuji_wujihandv1.1": {"held":{"copied":0.562,"feel":0.621,"same_spot":0.621,"reopen_in_place":0.622,"regrasp":0.689},"error":{"fingers":{"power":4.5,"pinch":4.5},"thumb":{"power":15.2,"pinch":13.2}}},
+  "robotera_xhand1": {"held":{"copied":0.686,"feel":0.625,"same_spot":0.663,"reopen_in_place":0.683,"regrasp":0.724},"error":{"fingers":{"power":11,"pinch":8.6},"thumb":{"power":20.6,"pinch":17.7}}},
+  "wuji_wujihandv2": {"held":{"copied":0.479,"feel":0.649,"same_spot":0.639,"reopen_in_place":0.689,"regrasp":0.757},"error":{"fingers":{"power":6.2,"pinch":5.5},"thumb":{"power":14,"pinch":18.6}}},
+  "robotera_xhand1pro": {"held":{"copied":0.818,"feel":0.779,"same_spot":0.791,"reopen_in_place":0.798,"regrasp":0.867},"error":{"fingers":{"power":8.3,"pinch":7},"thumb":{"power":20.8,"pinch":19.6}}},
+  "xynova_flex2": {"held":{"copied":0.566,"feel":0.703,"same_spot":0.703,"reopen_in_place":0.711,"regrasp":0.769},"error":{"fingers":{"power":9.5,"pinch":8.7},"thumb":{"power":19.4,"pinch":19.6}}},
+  "xynova_prima1": {"held":{"copied":0.801,"feel":0.829,"same_spot":0.825,"reopen_in_place":0.83,"regrasp":0.875},"error":{"fingers":{"power":7.2,"pinch":6.6},"thumb":{"power":47.6,"pinch":50.2}}},
+  "ethz_orcahandv2": {"held":{"copied":0.377,"feel":0.483,"same_spot":0.475,"reopen_in_place":0.481,"regrasp":0.611},"error":{"fingers":{"power":6.5,"pinch":7},"thumb":{"power":19.3,"pinch":19.4}}},
+  "ruiyan_ryh2": {"held":{"copied":0.769,"feel":0.806,"same_spot":0.806,"reopen_in_place":0.806,"regrasp":0.833},"error":{"fingers":{"power":10.9,"pinch":7},"thumb":{"power":26.6,"pinch":25.7}}},
+  "ruiyan_ryh5": {"held":{"copied":0.449,"feel":0.482,"same_spot":0.483,"reopen_in_place":0.494,"regrasp":0.611},"error":{"fingers":{"power":6,"pinch":6},"thumb":{"power":31.6,"pinch":23.3}}}
+}

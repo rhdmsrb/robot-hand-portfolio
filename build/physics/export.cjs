@@ -33,13 +33,16 @@ for (const h of window.HANDS) {
     }
     return b;
   });
-  const moves = {};
+  const moves = {}, error = {}; // error: mean distance from the human fingertip over the motion, % of finger length
   for (const [name, keys] of Object.entries(MOVES)) {
+    const off = { fingers: [], thumb: [] };
     moves[name] = VERSIONS.map(ver => { rig.reset(); const q = [], N = 60;
     const along = (part, k) => { const u = Math.min(1, Math.max(0, k)) * (keys.length - 1), i = Math.min(Math.floor(u), keys.length - 2); return mix(keys[i][part], keys[i + 1][part], u - i); };
     const key = k => ({ f: along('f', k * (1 + ver.lead)).map(a => a.map(v => v * (1 + (ver.curl - 1) * k))), thumb: add(along('thumb', k * (1 - ver.lead) + Math.max(0, ver.lead) * k), ver.thumb) });
-    for (let i = -40; i <= N; i++) { const k = Math.max(0, i) / N, p = R.pose(key(k)), s = rig.solve(R.features(p)); if (i >= 0) q.push(rig.vars.map(v => +s[v.j].toFixed(5))); }
+    for (let i = -40; i <= N; i++) { const k = Math.max(0, i) / N, f = R.features(R.pose(key(k))), s = rig.solve(f); if (i < 0) continue; q.push(rig.vars.map(v => +s[v.j].toFixed(5))); for (const m of rig.measure(s, f)) off[m.f ? 'fingers' : 'thumb'].push(m.off * 100); }
     return q; });
+    for (const k in off) (error[k] ||= {})[name] = +(off[k].reduce((a, v) => a + v, 0) / off[k].length).toFixed(1);
   }
   fs.writeFileSync(path.join(out, h.id + '.json'), JSON.stringify({ id: h.id, name: h.name, dof: h.dof, bodies, vars: rig.vars.map(v => v.j), fingers: rig.fingers.map(g => ({ f: g.f, base: g.base, top: g.top, tip: g.tip, L: g.L })), moves }));
+  console.log(h.id, JSON.stringify(error));
 }

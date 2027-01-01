@@ -4,7 +4,7 @@
 
 [![One human hand, 20 robot hands: five of the robot hand models side by side](data/preview.jpg)](https://rhdmsrb.github.io/robot-hand-portfolio/)
 
-20 robot hands in the browser. Turn them with yaw, pitch, roll and per-joint sliders, or have them follow your own hand by camera. Camera video is processed on your device only.
+20 robot hands in the browser. Turn them with yaw, pitch, roll and per-joint sliders, or have them follow your own hand by camera. On one of them, ROHand, only the thumb base can move. Camera video is processed on your device only.
 
 Open `index.html` directly in a browser to run it locally. No server is needed, but three.js and the font load from a CDN, so you do need an internet connection.
 
@@ -24,7 +24,7 @@ Open `index.html` directly in a browser to run it locally. No server is needed, 
 
 ## Rebuild
 
-The original URDF and STL files are not in this repository. Put them in one folder and set `HANDS_SRC` to it:
+The original URDF and STL files are not in this repository. Put them in one folder, one subfolder per hand, and set `HANDS_SRC` to it. The folder also needs a `SOURCES.md` with one table row per hand (id, name, URDF path, licence), because `convert.mjs` reads the list from there:
 
 ```sh
 cd build
@@ -35,7 +35,7 @@ npm run thumbs
 
 ## Grasp test
 
-Compares three ways to close: the copied motion, closing by feel (class `Touch` in `grasp.py`), and closing by feel with another try when the object is lost (class `Regrasp`). Runs from the files in this repository, no original URDFs needed. The full test takes about an hour on 10 cores.
+Compares three ways to close: the copied motion, closing by feel (class `Touch` in `grasp.py`), and closing by feel with up to three more tries when the object is lost while closing (class `Regrasp`). Runs from the files in this repository, no original URDFs needed. The full test takes about an hour on 10 cores.
 
 ```sh
 cd build/physics
@@ -47,6 +47,15 @@ venv/bin/python grasp.py in out-regrasp.json --regrasp
 venv/bin/python grasp.py in out-replays.json --replays out-copied.json out-feel.json out-regrasp.json
 node pack.cjs out-copied.json out-feel.json out-regrasp.json out-replays.json
 ```
+
+Two checks show what the retry itself adds. They use the same rule without the move to where the object was last felt:
+
+```sh
+venv/bin/python grasp.py in out-spot.json --regrasp '{"side":0,"clear":0,"reach":0}'   # close again on the same spot
+venv/bin/python grasp.py in out-place.json --regrasp '{"side":0}'                      # back off and reopen, no sideways move
+```
+
+Averaged over the 19 hands, closing once by feel holds 64%, closing again on the same spot 65%, reopening without the sideways move 66% and the full regrasp 73%. All of these use touch to notice the loss. A retry with no touch at all was not tested. Results per hand are in `build/physics/checks.json`, next to the copying error on the grasp motions that `export.cjs` prints.
 
 Both controllers were tuned on wuji_wujihandv2, ethz_orcahandv2, sharpa_wave, ruiyan_ryh2, wonik_allegrov5plus and brainco_revo2 (first 3 motions). The other 13 hands were run after the settings were fixed.
 
