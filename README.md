@@ -2,6 +2,8 @@
 
 **Live page:** https://rhdmsrb.github.io/robot-hand-portfolio/
 
+[![One human hand, 20 robot hands: five of the robot hand models side by side](data/preview.jpg)](https://rhdmsrb.github.io/robot-hand-portfolio/)
+
 20 robot hands in the browser. Turn them with yaw, pitch, roll and per-joint sliders, or have them follow your own hand by camera. Camera video is processed on your device only.
 
 Open `index.html` directly in a browser to run it locally. No server is needed, but three.js and the font load from a CDN, so you do need an internet connection.
